@@ -69,12 +69,6 @@ def mans_konts():
     return render_template("konts.html")
 
 
-@autentifikacija.get("/parvaldiba")
-@tikai_administratoram
-def parvaldiba():
-    return render_template("parvaldiba.html")
-
-
 def pieslegt_autentifikaciju(app):
     pieteiksanas_parvaldnieks.init_app(app)
     pieteiksanas_parvaldnieks.login_view = "autentifikacija.pieteikties"

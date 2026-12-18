@@ -9,6 +9,7 @@ from autentifikacija import pieslegt_autentifikaciju
 from datubaze import InstrumentaEksemplars, InstrumentaVeids, db
 from iestatijumi import ieladet_iestatijumus
 from meklesana import iegut_kategorijas, meklet_instrumentu_veidus
+from parvaldiba import parvaldibas_lapas
 from sakumdati import ievietot_sakumdatus
 
 def create_app(papildu_iestatijumi=None):
@@ -22,6 +23,7 @@ def create_app(papildu_iestatijumi=None):
     db.init_app(app)
     pieslegt_autentifikaciju(app)
     app.register_blueprint(aprites_lapas)
+    app.register_blueprint(parvaldibas_lapas)
 
     @app.cli.command("sagatavot-datubazi")
     def sagatavot_datubazi():

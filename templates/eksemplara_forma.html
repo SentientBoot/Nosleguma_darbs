@@ -1,0 +1,20 @@
+{% extends 'pamats.html' %}
+{% block virsraksts %}Pievienot eksemplāru | Instrumentu aprite{% endblock %}
+{% block saturs %}
+    <a href="{{ url_for('instrumenta_skats', veida_id=veids.id) }}">Atpakaļ pie instrumenta</a>
+    <h1>Pievienot fizisku eksemplāru</h1>
+    <p>{{ veids.nosaukums }} — {{ veids.razotajs }} {{ veids.modelis }}</p>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <p>
+            <label for="inventara_numurs">Inventāra numurs</label>
+            <input id="inventara_numurs" name="inventara_numurs" value="{{ inventara_numurs }}"
+                   required minlength="3" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9\-]{2,39}"
+                   aria-describedby="numura-noteikumi{% if kluda %} numura-kluda{% endif %}"
+                   {% if kluda %}aria-invalid="true"{% endif %}>
+        </p>
+        <p id="numura-noteikumi">3–40 rakstzīmes: burti A–Z, cipari un defise. Mazos burtus saglabājot pārvērš par lielajiem.</p>
+        {% if kluda %}<p id="numura-kluda" role="alert">{{ kluda }}</p>{% endif %}
+        <button type="submit">Pievienot</button>
+    </form>
+{% endblock %}

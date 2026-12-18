@@ -1,0 +1,28 @@
+{% extends 'pamats.html' %}
+{% block virsraksts %}{{ virsraksts }} | Instrumentu aprite{% endblock %}
+{% block saturs %}
+    <a href="{{ atpakal }}">Atpakaļ</a>
+    <h1>{{ virsraksts }}</h1>
+    {% if kludas %}<p role="alert">Datus neizdevās saglabāt. Izlabo norādītos laukus.</p>{% endif %}
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% for nosaukums, virsraksts, limits in teksta_lauki %}
+            <p>
+                <label for="{{ nosaukums }}">{{ virsraksts }}</label>
+                <input id="{{ nosaukums }}" name="{{ nosaukums }}" value="{{ lauki[nosaukums] }}"
+                       required maxlength="{{ limits }}"
+                       {% if kludas.get(nosaukums) %}aria-invalid="true" aria-describedby="{{ nosaukums }}-kluda"{% endif %}>
+                {% if kludas.get(nosaukums) %}
+                    <span id="{{ nosaukums }}-kluda" role="alert">{{ kludas[nosaukums] }}</span>
+                {% endif %}
+            </p>
+        {% endfor %}
+        <p>
+            <label for="apraksts">Apraksts (nav obligāts)</label>
+            <textarea id="apraksts" name="apraksts" rows="4" maxlength="{{ apraksta_garums }}"
+                      {% if kludas.get('apraksts') %}aria-invalid="true" aria-describedby="apraksts-kluda"{% endif %}>{{ lauki.apraksts }}</textarea>
+            {% if kludas.get('apraksts') %}<span id="apraksts-kluda" role="alert">{{ kludas.apraksts }}</span>{% endif %}
+        </p>
+        <button type="submit">Saglabāt</button>
+    </form>
+{% endblock %}

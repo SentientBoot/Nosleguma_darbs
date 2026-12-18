@@ -9,6 +9,12 @@
         <dt>Kategorija</dt><dd>{{ veids.kategorija }}</dd>
     </dl>
     <p>{{ veids.apraksts }}</p>
+    {% if current_user.is_authenticated and current_user.ir_administrators %}
+        <p>
+            <a href="{{ url_for('parvaldiba.labot_veidu', veida_id=veids.id) }}">Labot instrumenta veidu</a>
+            <a href="{{ url_for('parvaldiba.pievienot_eksemplaru', veida_id=veids.id) }}">Pievienot eksemplāru</a>
+        </p>
+    {% endif %}
 
     <h2>Fiziskie eksemplāri</h2>
     <p>Eksemplāru skaits: {{ veids.eksemplari|length }}.</p>

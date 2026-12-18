@@ -12,7 +12,7 @@
             <a href="{{ url_for('autentifikacija.mans_konts') }}">Mans konts</a>
             <a href="{{ url_for('aprite.mani_instrumenti') }}">Mani instrumenti</a>
             {% if current_user.ir_administrators %}
-                <a href="{{ url_for('autentifikacija.parvaldiba') }}">Pārvaldība</a>
+                <a href="{{ url_for('parvaldiba.sakums') }}">Pārvaldība</a>
             {% endif %}
             <form method="post" action="{{ url_for('autentifikacija.iziet') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
