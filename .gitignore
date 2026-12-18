@@ -1,0 +1,26 @@
+# Privātie iestatījumi un piekļuves faili
+.env
+.env.*
+secrets/
+credentials/
+*.key
+*.pem
+
+# Lokālā datubāze un tās palīgfaili
+instance/
+*.db
+*.db-*
+*.sqlite*
+
+# Python virtuālā vide un ģenerētie faili
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Lokālie žurnāli, arhīvi un redaktora iestatījumi
+*.log
+*.zip
+.vscode/
+.idea/
