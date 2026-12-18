@@ -1,0 +1,22 @@
+{% extends 'pamats.html' %}
+{% block virsraksts %}Mani instrumenti | Instrumentu aprite{% endblock %}
+{% block saturs %}
+    <h1>Mani instrumenti</h1>
+    <p>Pašlaik tev izsniegto instrumentu skaits: {{ izsniegsanas|length }}.</p>
+    <ul>
+        {% for izsniegsana in izsniegsanas %}
+            <li>
+                <strong>{{ izsniegsana.eksemplars.inventara_numurs }}</strong>
+                <a href="{{ url_for('instrumenta_skats', veida_id=izsniegsana.eksemplars.veida_id) }}">
+                    {{ izsniegsana.eksemplars.veids.nosaukums }} — {{ izsniegsana.eksemplars.veids.modelis }}
+                </a>
+                <form method="post" action="{{ url_for('aprite.atgriezt', izsniegsanas_id=izsniegsana.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Atgriezt</button>
+                </form>
+            </li>
+        {% else %}
+            <li>Tev pašlaik nav paņemtu instrumentu.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

@@ -12,9 +12,32 @@
 
     <h2>Fiziskie eksemplāri</h2>
     <p>Eksemplāru skaits: {{ veids.eksemplari|length }}.</p>
+    <p>Brīvi {{ pieejamiba.brivi }} no {{ pieejamiba.kopa }}. Aizņemti: {{ pieejamiba.aiznemti }}.</p>
     <ul>
         {% for eksemplars in veids.eksemplari %}
-            <li>{{ eksemplars.inventara_numurs }}</li>
+            {% set izsniegsana = aktivas.get(eksemplars.id) %}
+            <li>
+                <strong>{{ eksemplars.inventara_numurs }}</strong>
+                {% if izsniegsana %}
+                    <p>Aizņemts. Izmanto: {{ izsniegsana.darbinieka_vards }}.</p>
+                    {% if current_user.is_authenticated and izsniegsana.darbinieka_id == current_user.id %}
+                        <form method="post" action="{{ url_for('aprite.atgriezt', izsniegsanas_id=izsniegsana.izsniegsanas_id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Atgriezt</button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <p>Pieejams.</p>
+                    {% if current_user.is_authenticated %}
+                        <form method="post" action="{{ url_for('aprite.panemt', eksemplara_id=eksemplars.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Paņemt</button>
+                        </form>
+                    {% else %}
+                        <a href="{{ url_for('autentifikacija.pieteikties') }}">Lai paņemtu, piesakies</a>
+                    {% endif %}
+                {% endif %}
+            </li>
         {% else %}
             <li>Šim instrumenta veidam vēl nav pievienotu eksemplāru.</li>
         {% endfor %}

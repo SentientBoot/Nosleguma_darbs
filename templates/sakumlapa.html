@@ -15,6 +15,10 @@
                 {% endfor %}
             </select>
         </p>
+        <p><label>
+            <input name="tikai_brivie" type="checkbox" value="1" {% if tikai_brivie %}checked{% endif %}>
+            Tikai instrumenti ar brīviem eksemplāriem
+        </label></p>
         <button type="submit">Meklēt</button>
         <a href="{{ url_for('sakumlapa') }}">Notīrīt atlasi</a>
     </form>
@@ -30,6 +34,8 @@
                 <p>Kategorija: {{ veids.kategorija }}.</p>
                 <p>{{ veids.apraksts }}</p>
                 <p>Eksemplāru skaits: {{ veids.eksemplari|length }}.</p>
+                <p>Brīvi {{ pieejamiba[veids.id].brivi }} no {{ pieejamiba[veids.id].kopa }}.
+                    Aizņemti: {{ pieejamiba[veids.id].aiznemti }}.</p>
                 <p>Inventāra numuri: {{ veids.eksemplari|map(attribute='inventara_numurs')|join(', ') }}.</p>
             </article>
         {% else %}

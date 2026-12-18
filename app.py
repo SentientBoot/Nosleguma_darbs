@@ -4,6 +4,7 @@ import click
 from flask import Flask, abort, render_template, request
 from sqlalchemy import inspect
 
+from aprite import aprekinat_pieejamibu, aprites_lapas, iegut_aktivas_izsniegsanas
 from autentifikacija import pieslegt_autentifikaciju
 from datubaze import InstrumentaEksemplars, InstrumentaVeids, db
 from iestatijumi import ieladet_iestatijumus
@@ -20,6 +21,7 @@ def create_app(papildu_iestatijumi=None):
         raise RuntimeError("Nav derīgas sesiju atslēgas. Vispirms palaid: python iestatijumi.py")
     db.init_app(app)
     pieslegt_autentifikaciju(app)
+    app.register_blueprint(aprites_lapas)
 
     @app.cli.command("sagatavot-datubazi")
     def sagatavot_datubazi():
@@ -50,6 +52,7 @@ def create_app(papildu_iestatijumi=None):
     def sakumlapa():
         fraze = request.args.get("q", "").strip()
         kategorija = request.args.get("kategorija", "").strip()
+        tikai_brivie = request.args.get("tikai_brivie") == "1"
         kategorijas = iegut_kategorijas()
         kluda = None
         if len(fraze) > 200:
@@ -57,6 +60,10 @@ def create_app(papildu_iestatijumi=None):
         elif len(kategorija) > 80 or (kategorija and kategorija not in kategorijas):
             kluda = "Izvēlētā kategorija nav atrasta. Izvēlies kategoriju no saraksta."
         veidi = [] if kluda else meklet_instrumentu_veidus(fraze, kategorija)
+        aktivas = {} if kluda else iegut_aktivas_izsniegsanas()
+        pieejamiba = aprekinat_pieejamibu(veidi, aktivas)
+        if tikai_brivie:
+            veidi = [veids for veids in veidi if pieejamiba[veids.id]["brivi"] > 0]
         return render_template(
             "sakumlapa.html",
             veidi=veidi,
@@ -64,6 +71,8 @@ def create_app(papildu_iestatijumi=None):
             fraze=fraze,
             atlasita_kategorija=kategorija,
             kategorijas=kategorijas,
+            pieejamiba=pieejamiba,
+            tikai_brivie=tikai_brivie,
             kluda=kluda,
         ), 400 if kluda else 200
 
@@ -72,7 +81,11 @@ def create_app(papildu_iestatijumi=None):
         if not 1 <= veida_id <= 2_147_483_647:
             abort(404)
         veids = db.get_or_404(InstrumentaVeids, veida_id)
-        return render_template("instruments.html", veids=veids)
+        aktivas = iegut_aktivas_izsniegsanas()
+        return render_template(
+            "instruments.html", veids=veids, aktivas=aktivas,
+            pieejamiba=aprekinat_pieejamibu([veids], aktivas)[veids.id],
+        )
 
     @app.errorhandler(404)
     def nav_atrasts(_kluda):

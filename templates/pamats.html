@@ -10,6 +10,7 @@
         <a href="{{ url_for('sakumlapa') }}">Sākumlapa</a>
         {% if current_user.is_authenticated %}
             <a href="{{ url_for('autentifikacija.mans_konts') }}">Mans konts</a>
+            <a href="{{ url_for('aprite.mani_instrumenti') }}">Mani instrumenti</a>
             {% if current_user.ir_administrators %}
                 <a href="{{ url_for('autentifikacija.parvaldiba') }}">Pārvaldība</a>
             {% endif %}
