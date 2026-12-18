@@ -1,12 +1,13 @@
 """Instrumentu aprites sistēmas lietotne un datubāzes komandas."""
 
 import click
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 from sqlalchemy import inspect
 
 from autentifikacija import pieslegt_autentifikaciju
 from datubaze import InstrumentaEksemplars, InstrumentaVeids, db
 from iestatijumi import ieladet_iestatijumus
+from meklesana import iegut_kategorijas, meklet_instrumentu_veidus
 from sakumdati import ievietot_sakumdatus
 
 def create_app(papildu_iestatijumi=None):
@@ -47,7 +48,24 @@ def create_app(papildu_iestatijumi=None):
 
     @app.get("/")
     def sakumlapa():
-        return render_template("sakumlapa.html")
+        fraze = request.args.get("q", "").strip()
+        kategorija = request.args.get("kategorija", "").strip()
+        kategorijas = iegut_kategorijas()
+        kluda = None
+        if len(fraze) > 200:
+            kluda = "Meklēšanas frāze nedrīkst pārsniegt 200 rakstzīmes."
+        elif len(kategorija) > 80 or (kategorija and kategorija not in kategorijas):
+            kluda = "Izvēlētā kategorija nav atrasta. Izvēlies kategoriju no saraksta."
+        veidi = [] if kluda else meklet_instrumentu_veidus(fraze, kategorija)
+        return render_template(
+            "sakumlapa.html",
+            veidi=veidi,
+            eksemplaru_skaits=sum(len(veids.eksemplari) for veids in veidi),
+            fraze=fraze,
+            atlasita_kategorija=kategorija,
+            kategorijas=kategorijas,
+            kluda=kluda,
+        ), 400 if kluda else 200
 
     return app
 

@@ -1,5 +1,39 @@
 {% extends 'pamats.html' %}
 {% block saturs %}
     <h1>Instrumentu aprites uzskaites sistēma</h1>
-    <p>Lietotnes pamats darbojas.</p>
+    <h2>Instrumentu saraksts</h2>
+    <form method="get" action="{{ url_for('sakumlapa') }}">
+        <p><label for="meklesana">Meklēt instrumentu</label>
+            <input id="meklesana" name="q" type="search" value="{{ fraze }}" maxlength="200"
+                   placeholder="Nosaukums, ražotājs, modelis vai inventāra numurs">
+        </p>
+        <p><label for="kategorija">Kategorija</label>
+            <select id="kategorija" name="kategorija">
+                <option value="">Visas kategorijas</option>
+                {% for kategorija in kategorijas %}
+                    <option value="{{ kategorija }}" {% if kategorija == atlasita_kategorija %}selected{% endif %}>{{ kategorija }}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <button type="submit">Meklēt</button>
+        <a href="{{ url_for('sakumlapa') }}">Notīrīt atlasi</a>
+    </form>
+
+    {% if kluda %}
+        <p role="alert">{{ kluda }}</p>
+    {% else %}
+        <p role="status">Atrasto veidu skaits: {{ veidi|length }}. Eksemplāri kopā: {{ eksemplaru_skaits }}.</p>
+        {% for veids in veidi %}
+            <article>
+                <h3>{{ veids.nosaukums }}</h3>
+                <p>Ražotājs: {{ veids.razotajs }}. Modelis: {{ veids.modelis }}.</p>
+                <p>Kategorija: {{ veids.kategorija }}.</p>
+                <p>{{ veids.apraksts }}</p>
+                <p>Eksemplāru skaits: {{ veids.eksemplari|length }}.</p>
+                <p>Inventāra numuri: {{ veids.eksemplari|map(attribute='inventara_numurs')|join(', ') }}.</p>
+            </article>
+        {% else %}
+            <p>Atbilstoši instrumenti nav atrasti. Pamēģini citu frāzi vai notīri atlasi.</p>
+        {% endfor %}
+    {% endif %}
 {% endblock %}
