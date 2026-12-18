@@ -3,8 +3,10 @@
 import sqlite3
 
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import UserMixin
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
+from werkzeug.security import check_password_hash, generate_password_hash
 
 db = SQLAlchemy()
 
@@ -46,3 +48,23 @@ class InstrumentaEksemplars(db.Model):
     )
 
     veids = db.relationship("InstrumentaVeids", back_populates="eksemplari")
+
+
+class Darbinieks(UserMixin, db.Model):
+    __tablename__ = "darbinieki"
+
+    id = db.Column(db.Integer, primary_key=True)
+    lietotajvards = db.Column(db.String(80), nullable=False, unique=True)
+    vards = db.Column(db.String(120), nullable=False)
+    paroles_jaucejvertiba = db.Column(db.String(255), nullable=False)
+    ir_administrators = db.Column(db.Boolean, nullable=False, default=False)
+
+    def iestatit_paroli(self, parole):
+        if not 12 <= len(parole) <= 128:
+            raise ValueError("Parolei jābūt 12–128 rakstzīmēm.")
+        self.paroles_jaucejvertiba = generate_password_hash(parole)
+
+    def parbaudit_paroli(self, parole):
+        if not 1 <= len(parole) <= 128:
+            return False
+        return check_password_hash(self.paroles_jaucejvertiba, parole)

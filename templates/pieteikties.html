@@ -1,0 +1,15 @@
+{% extends 'pamats.html' %}
+{% block saturs %}
+    <h1>Pieteikties</h1>
+    {% if kluda %}<p role="alert">{{ kluda }}</p>{% endif %}
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <p><label>Lietotājvārds
+            <input name="lietotajvards" required minlength="3" maxlength="80" autocomplete="username">
+        </label></p>
+        <p><label>Parole
+            <input name="parole" type="password" required maxlength="128" autocomplete="current-password">
+        </label></p>
+        <button type="submit">Pieteikties</button>
+    </form>
+{% endblock %}

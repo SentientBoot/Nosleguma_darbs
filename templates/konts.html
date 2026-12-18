@@ -1,0 +1,6 @@
+{% extends 'pamats.html' %}
+{% block saturs %}
+    <h1>Mans konts</h1>
+    <p>{{ current_user.vards }}</p>
+    <p>Loma: {{ 'administrators' if current_user.ir_administrators else 'darbinieks' }}</p>
+{% endblock %}

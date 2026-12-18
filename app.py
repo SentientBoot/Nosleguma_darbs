@@ -1,61 +1,56 @@
-"""Instrumentu aprites sistēmas sākuma lapa."""
+"""Instrumentu aprites sistēmas lietotne un datubāzes komandas."""
 
 import click
-from flask import Flask
+from flask import Flask, render_template
 from sqlalchemy import inspect
 
+from autentifikacija import pieslegt_autentifikaciju
 from datubaze import InstrumentaEksemplars, InstrumentaVeids, db
+from iestatijumi import ieladet_iestatijumus
 from sakumdati import ievietot_sakumdatus
 
-app = Flask(__name__)
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///instrumenti.db"
-db.init_app(app)
+def create_app(papildu_iestatijumi=None):
+    """Izveido lietotni; pārbaudēs var padot atsevišķu pagaidu datubāzi."""
+    app = Flask(__name__)
+    app.config.update(ieladet_iestatijumus())
+    if papildu_iestatijumi:
+        app.config.update(papildu_iestatijumi)
+    if len(app.config.get("SECRET_KEY") or "") < 32:
+        raise RuntimeError("Nav derīgas sesiju atslēgas. Vispirms palaid: python iestatijumi.py")
+    db.init_app(app)
+    pieslegt_autentifikaciju(app)
 
+    @app.cli.command("sagatavot-datubazi")
+    def sagatavot_datubazi():
+        """Izveido trūkstošās tabulas un sākumdatus tukšā datubāzē."""
+        db.create_all()
+        if ievietot_sakumdatus():
+            click.echo("Izveidotas tabulas un ievietoti 6 veidi ar 15 instrumentu eksemplāriem.")
+        else:
+            click.echo("Tabulas ir sagatavotas. Esošie dati nav mainīti.")
 
-@app.cli.command("sagatavot-datubazi")
-def sagatavot_datubazi():
-    """Izveido trūkstošās tabulas un sākumdatus tukšā datubāzē."""
-    db.create_all()
-    if ievietot_sakumdatus():
-        click.echo("Izveidotas tabulas un ievietoti 6 veidi ar 15 instrumentu eksemplāriem.")
-    else:
-        click.echo("Tabulas ir sagatavotas. Esošie dati nav mainīti.")
+    @app.cli.command("datubazes-statuss")
+    def datubazes_statuss():
+        """Parāda tabulu ierakstu skaitu un saistītu datu piemēru."""
+        tabulas = set(inspect(db.engine).get_table_names())
+        if not {"instrumentu_veidi", "instrumentu_eksemplari"}.issubset(tabulas):
+            raise click.ClickException("Vispirms izpildi komandu sagatavot-datubazi.")
+        veidu_skaits = db.session.scalar(db.select(db.func.count(InstrumentaVeids.id)))
+        eksemplaru_skaits = db.session.scalar(db.select(db.func.count(InstrumentaEksemplars.id)))
+        click.echo(f"Instrumentu veidi: {veidu_skaits}")
+        click.echo(f"Fiziskie eksemplāri: {eksemplaru_skaits}")
+        eksemplars = db.session.scalar(db.select(InstrumentaEksemplars).order_by(
+            InstrumentaEksemplars.inventara_numurs
+        ).limit(1))
+        if eksemplars is not None:
+            click.echo(f"Saistības piemērs: {eksemplars.inventara_numurs} — {eksemplars.veids.nosaukums}")
 
+    @app.get("/")
+    def sakumlapa():
+        return render_template("sakumlapa.html")
 
-@app.cli.command("datubazes-statuss")
-def datubazes_statuss():
-    """Parāda tabulu ierakstu skaitu un saistītu datu piemēru."""
-    tabulas = set(inspect(db.engine).get_table_names())
-    if not {"instrumentu_veidi", "instrumentu_eksemplari"}.issubset(tabulas):
-        raise click.ClickException("Vispirms izpildi komandu sagatavot-datubazi.")
-
-    veidu_skaits = db.session.scalar(db.select(db.func.count(InstrumentaVeids.id)))
-    eksemplaru_skaits = db.session.scalar(db.select(db.func.count(InstrumentaEksemplars.id)))
-    click.echo(f"Instrumentu veidi: {veidu_skaits}")
-    click.echo(f"Fiziskie eksemplāri: {eksemplaru_skaits}")
-
-    eksemplars = db.session.scalar(db.select(InstrumentaEksemplars).order_by(
-        InstrumentaEksemplars.inventara_numurs
-    ).limit(1))
-    if eksemplars is not None:
-        click.echo(f"Saistības piemērs: {eksemplars.inventara_numurs} — {eksemplars.veids.nosaukums}")
-
-
-@app.get("/")
-def sakumlapa():
-    return """<!doctype html>
-<html lang="lv">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Instrumentu aprites uzskaites sistēma</title>
-</head>
-<body>
-    <h1>Instrumentu aprites uzskaites sistēma</h1>
-    <p>Lietotnes pamats darbojas.</p>
-</body>
-</html>"""
+    return app
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    create_app().run(host="127.0.0.1", port=5000, debug=False)
