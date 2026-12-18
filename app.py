@@ -1,7 +1,7 @@
 """Instrumentu aprites sistēmas lietotne un datubāzes komandas."""
 
 import click
-from flask import Flask, render_template, request
+from flask import Flask, abort, render_template, request
 from sqlalchemy import inspect
 
 from autentifikacija import pieslegt_autentifikaciju
@@ -66,6 +66,19 @@ def create_app(papildu_iestatijumi=None):
             kategorijas=kategorijas,
             kluda=kluda,
         ), 400 if kluda else 200
+
+    @app.get("/instrumenti/<int:veida_id>")
+    def instrumenta_skats(veida_id):
+        if not 1 <= veida_id <= 2_147_483_647:
+            abort(404)
+        veids = db.get_or_404(InstrumentaVeids, veida_id)
+        return render_template("instruments.html", veids=veids)
+
+    @app.errorhandler(404)
+    def nav_atrasts(_kluda):
+        return render_template(
+            "kluda.html", pazinojums="Pieprasītā lapa vai instruments nav atrasts."
+        ), 404
 
     return app
 

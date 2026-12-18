@@ -25,7 +25,7 @@
         <p role="status">Atrasto veidu skaits: {{ veidi|length }}. Eksemplāri kopā: {{ eksemplaru_skaits }}.</p>
         {% for veids in veidi %}
             <article>
-                <h3>{{ veids.nosaukums }}</h3>
+                <h3><a href="{{ url_for('instrumenta_skats', veida_id=veids.id) }}">{{ veids.nosaukums }}</a></h3>
                 <p>Ražotājs: {{ veids.razotajs }}. Modelis: {{ veids.modelis }}.</p>
                 <p>Kategorija: {{ veids.kategorija }}.</p>
                 <p>{{ veids.apraksts }}</p>

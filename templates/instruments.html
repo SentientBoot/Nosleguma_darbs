@@ -1,0 +1,22 @@
+{% extends 'pamats.html' %}
+{% block virsraksts %}{{ veids.nosaukums }} — {{ veids.modelis }} | Instrumentu aprite{% endblock %}
+{% block saturs %}
+    <a href="{{ url_for('sakumlapa') }}">Atgriezties instrumentu sarakstā</a>
+    <h1>{{ veids.nosaukums }}</h1>
+    <dl>
+        <dt>Ražotājs</dt><dd>{{ veids.razotajs }}</dd>
+        <dt>Modelis</dt><dd>{{ veids.modelis }}</dd>
+        <dt>Kategorija</dt><dd>{{ veids.kategorija }}</dd>
+    </dl>
+    <p>{{ veids.apraksts }}</p>
+
+    <h2>Fiziskie eksemplāri</h2>
+    <p>Eksemplāru skaits: {{ veids.eksemplari|length }}.</p>
+    <ul>
+        {% for eksemplars in veids.eksemplari %}
+            <li>{{ eksemplars.inventara_numurs }}</li>
+        {% else %}
+            <li>Šim instrumenta veidam vēl nav pievienotu eksemplāru.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}
