@@ -1,13 +1,14 @@
 """Instrumentu aprites sistēmas lietotne un datubāzes komandas."""
 
 import click
-from flask import Flask, abort, render_template, request
-from sqlalchemy import inspect
+from flask import Flask, abort, jsonify, render_template, request
+from sqlalchemy import inspect, text
+from sqlalchemy.exc import SQLAlchemyError
 
 from aprite import aprekinat_pieejamibu, aprites_lapas, iegut_aktivas_izsniegsanas
 from autentifikacija import pieslegt_autentifikaciju
 from datubaze import InstrumentaEksemplars, InstrumentaVeids, db
-from iestatijumi import ieladet_iestatijumus
+from iestatijumi import datubazes_savienojums, ieladet_iestatijumus
 from meklesana import iegut_kategorijas, meklet_instrumentu_veidus
 from parvaldiba import parvaldibas_lapas
 from sakumdati import ievietot_sakumdatus
@@ -19,11 +20,31 @@ def create_app(papildu_iestatijumi=None):
     if papildu_iestatijumi:
         app.config.update(papildu_iestatijumi)
     if len(app.config.get("SECRET_KEY") or "") < 32:
+        if app.config["PUBLISKA_VIDE"]:
+            raise RuntimeError("Servera iestatījumos jānorāda SECRET_KEY ar vismaz 32 rakstzīmēm.")
         raise RuntimeError("Nav derīgas sesiju atslēgas. Vispirms palaid: python iestatijumi.py")
+    adrese, opcijas = datubazes_savienojums(app.config["SQLALCHEMY_DATABASE_URI"])
+    if app.config["PUBLISKA_VIDE"] and adrese.get_backend_name() != "postgresql":
+        raise RuntimeError("Publiskajā vidē DATABASE_URL jānorāda uz PostgreSQL; SQLite nav atļauts.")
+    app.config["SQLALCHEMY_DATABASE_URI"] = adrese
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {**opcijas, **(app.config.get("SQLALCHEMY_ENGINE_OPTIONS") or {})}
     db.init_app(app)
     pieslegt_autentifikaciju(app)
     app.register_blueprint(aprites_lapas)
     app.register_blueprint(parvaldibas_lapas)
+
+    @app.get("/health")
+    def veselibas_parbaude():
+        try:
+            tabulas = set(inspect(db.engine).get_table_names())
+            vajadzigas = {"instrumentu_veidi", "instrumentu_eksemplari", "darbinieki", "izsniegsanas"}
+            if not vajadzigas.issubset(tabulas):
+                return jsonify(status="not_ready"), 503
+            db.session.execute(text("SELECT 1"))
+        except SQLAlchemyError:
+            db.session.rollback()
+            return jsonify(status="unavailable"), 503
+        return jsonify(status="ok")
 
     @app.cli.command("sagatavot-datubazi")
     def sagatavot_datubazi():
