@@ -39,6 +39,10 @@ def create_app(papildu_iestatijumi=None):
     app.jinja_env.filters["instrumenta_attels"] = instrumenta_attels
     app.jinja_env.filters["kategorijas_nosaukums"] = kategorijas_nosaukums
 
+    @app.get("/prezentacija")
+    def prezentacija():
+        return render_template("prezentacija.html")
+
     @app.get("/health")
     def veselibas_parbaude():
         try:

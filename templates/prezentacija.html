@@ -1,0 +1,144 @@
+{% extends 'pamats.html' %}
+{% from '_ui.html' import ikona %}
+{% block virsraksts %}Prezentācija | Instrumentu aprite{% endblock %}
+{% block papildu_stili %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='prezentacija.css') }}">
+{% endblock %}
+{% macro sadalas_galvene(numurs, temats) -%}
+    <p class="sadalas-temats">{{ '%02d'|format(numurs) }} / {{ temats }}</p>
+{%- endmacro %}
+{% block saturs %}
+    <div class="prezentacijas-galvene">
+        <div>
+            <p class="virsraksta-ievads">NOSLĒGUMA DARBS</p>
+            <h1>Projekta prezentācija</h1>
+            <p class="lapas-apraksts">No vajadzīgā instrumenta atrašanas līdz tā atgriešanai.</p>
+        </div>
+        <span class="prezentacijas-statuss">7 sadaļas · projekta pārskats</span>
+    </div>
+
+    <nav class="prezentacijas-plans" id="prezentacijas-saturs" aria-labelledby="plana-virsraksts">
+        <div class="sadalas-virsraksts"><h2 id="plana-virsraksts">Prezentācijas saturs</h2><span class="rezultatu-skaits">01–07</span></div>
+        <ol class="plana-sadalas">
+            {% for nosaukums in ['Projekta mērķis un problēma', 'Lietotāji un galvenās darbības', 'Mājaslapas skati un funkcijas', 'SQL tabulas un to saistības', 'Sistēmas uzbūve un izvietojums', 'MCP rīki un pārbaudes', 'Secinājumi un ierobežojumi'] %}
+                <li><a href="#sadala-{{ loop.index }}"><span class="plana-numurs">{{ '%02d'|format(loop.index) }}</span><span>{{ nosaukums }}</span></a></li>
+            {% endfor %}
+        </ol>
+        <p class="plana-apraksts">Lasi secīgi uz leju vai izmanto satura saites, lai pārietu uz vajadzīgo sadaļu.</p>
+    </nav>
+
+    <article class="prezentacijas-lapa" aria-label="Projekta pārskats septiņās sadaļās">
+        <section class="prezentacijas-sadala" id="sadala-1" aria-labelledby="sadalas-1-virsraksts">
+            {{ sadalas_galvene(1, 'PROJEKTA MĒRĶIS') }}
+            <div class="satura-saturs">
+                <div class="satura-teksts">
+                    <h2 id="sadalas-1-virsraksts">Instrumentu aprites<br>uzskaites sistēma</h2>
+                    <p class="satura-ievads">Vienuviet atrast instrumentu, pārbaudīt tā pieejamību un reģistrēt izmantošanu.</p>
+                    <div class="satura-problema">
+                        <span>RISINĀMAIS JAUTĀJUMS</span>
+                        <p>Kuri instrumenti ir brīvi, un pie kura atrodas aizņemtie?</p>
+                    </div>
+                </div>
+                <div class="satura-ilustracija">
+                    <img src="{{ url_for('static', filename='atteli/urbjmasina.webp') }}" alt="Ilustratīvs akumulatora urbjmašīnas attēls" width="480" height="480">
+                    <p class="ilustracijas-paraksts">Viens instrumenta veids.<br>Katram eksemplāram savs inventāra numurs.</p>
+                </div>
+            </div>
+            <ol class="satura-soli" aria-label="Galvenā darbību secība">
+                <li><span>1</span><div><strong>Atrodi</strong><small>Instrumentu meklēšana</small></div></li>
+                <li><span>2</span><div><strong>Pārbaudi</strong><small>Brīvie un aizņemtie eksemplāri</small></div></li>
+                <li><span>3</span><div><strong>Paņem un atgriez</strong><small>Uzskaite savā kontā</small></div></li>
+            </ol>
+        </section>
+
+        <section class="prezentacijas-sadala" id="sadala-2" aria-labelledby="sadalas-2-virsraksts">
+            {{ sadalas_galvene(2, 'LIETOTĀJI UN DARBĪBAS') }}
+            <div class="satura-ievadrinda"><h2 id="sadalas-2-virsraksts">Katram lietotājam savas darbības</h2><p>Katalogu var apskatīt ikviens. Instrumentu apritei un pārvaldībai nepieciešams savs konts.</p></div>
+            <div class="satura-kartites tris-kolonnas">
+                <section class="satura-kartite"><span class="satura-ikona">{{ ikona('meklet') }}</span><h3>Viesis</h3><ul><li>Meklē un filtrē instrumentus.</li><li>Apskata pieejamos eksemplārus.</li><li>Redz izmantotāja publisko nosaukumu.</li></ul></section>
+                <section class="satura-kartite"><span class="satura-ikona">{{ ikona('lietotajs') }}</span><h3>Darbinieks</h3><ul><li>Paņem brīvu eksemplāru.</li><li>Redz savus instrumentus ar attēliem.</li><li>Atgriež savus izsniegumus.</li></ul></section>
+                <section class="satura-kartite"><span class="satura-ikona">{{ ikona('riki') }}</span><h3>Administrators</h3><ul><li>Veido un labo instrumentu veidus.</li><li>Pievieno fiziskos eksemplārus.</li><li>Var izmantot arī darbinieka funkcijas.</li></ul></section>
+            </div>
+            <ol class="aprites-cikls" aria-label="Instrumenta aprites cikls"><li>Atrodi instrumentu</li><li>Izvēlies eksemplāru</li><li>Paņem savā kontā</li><li>Atgriez pēc darba</li></ol>
+            <p class="satura-atzina">Atgriezt var tikai savus izsniegumus. Šis ierobežojums attiecas arī uz administratoru.</p>
+        </section>
+
+        <section class="prezentacijas-sadala" id="sadala-3" aria-labelledby="sadalas-3-virsraksts">
+            {{ sadalas_galvene(3, 'MĀJASLAPAS SKATI') }}
+            <div class="satura-ievadrinda"><h2 id="sadalas-3-virsraksts">No kataloga līdz saviem instrumentiem</h2><p>Gaiša saskarne, instrumentu ilustrācijas un konkrēta eksemplāra izvēle.</p></div>
+            <div class="satura-divas-kolonnas skatu-parskats">
+                <ol class="skatu-saraksts">
+                    <li><span>01</span><div><h3>Instrumentu katalogs</h3><p>Meklēšana pēc frāzes, kategorijas, atlase “Tikai brīvie” un pieejamības kopsavilkums.</p></div></li>
+                    <li><span>02</span><div><h3>Instrumenta detaļas</h3><p>Inventāra numuri, pašreizējie izmantotāji un paņemšanas vai atgriešanas poga.</p></div></li>
+                    <li><span>03</span><div><h3>Mani instrumenti</h3><p>Paša aktīvie izsniegumi ar attēliem un atgriešanas iespēju.</p></div></li>
+                </ol>
+                <figure class="kataloga-paraugs"><img src="{{ url_for('static', filename='atteli/prezentacija-katalogs.jpg') }}" alt="Instrumentu kataloga ekrānattēls ar meklētāju un instrumentu kartītēm" width="1200" height="600" loading="lazy"><figcaption>Kataloga ekrānattēls ar izdomātiem datiem. Skaitļi atbilst attēla uzņemšanas brīdim.</figcaption></figure>
+            </div>
+            <div class="satura-apaksa"><p class="satura-atzina">Administratoram papildus pieejamas instrumenta veida izveides, labošanas un eksemplāra pievienošanas formas.</p><a class="satura-saite" href="{{ url_for('sakumlapa') }}" target="_blank" rel="noopener">Atvērt katalogu {{ ikona('bulta') }}</a></div>
+        </section>
+
+        <section class="prezentacijas-sadala" id="sadala-4" aria-labelledby="sadalas-4-virsraksts">
+            {{ sadalas_galvene(4, 'SQL DATUBĀZE') }}
+            <div class="satura-ievadrinda"><h2 id="sadalas-4-virsraksts">Četras tabulas un izsniegumu vēsture</h2><p>Viens instrumenta veids var ietvert vairākus fiziskos eksemplārus.</p></div>
+            <div class="tabulu-shema" role="group" aria-label="Instrumentu veidi viens pret daudziem eksemplāriem; eksemplāri un darbinieki viens pret daudziem izsniegumiem">
+                <section class="tabulas-bloks"><h3>Instrumentu veidi</h3><code>instrumentu_veidi</code><ul><li><b>id</b> — primārā atslēga</li><li>Nosaukums, ražotājs, modelis</li><li>Kategorija, apraksts</li></ul></section>
+                <span class="tabulu-saite" aria-hidden="true">1 → N</span>
+                <section class="tabulas-bloks"><h3>Eksemplāri</h3><code>instrumentu_eksemplari</code><ul><li><b>id</b> — primārā atslēga</li><li><b>veida_id</b> — ārējā atslēga</li><li>Unikāls inventāra numurs</li></ul></section>
+                <span class="tabulu-saite" aria-hidden="true">1 → N</span>
+                <section class="tabulas-bloks"><h3>Izsniegumi</h3><code>izsniegsanas</code><ul><li><b>eksemplara_id</b> — ārējā atslēga</li><li><b>darbinieka_id</b> — ārējā atslēga</li><li>Paņemšanas / atgriešanas laiks</li></ul></section>
+                <span class="darbinieku-saite" aria-hidden="true">↑ 1 : N</span>
+                <section class="tabulas-bloks darbinieku-tabula"><h3>Darbinieki</h3><code>darbinieki</code><ul><li><b>id</b> — primārā atslēga</li><li>Publiskais nosaukums, konta dati</li><li>Administratora pazīme</li></ul></section>
+            </div>
+            <p class="satura-atzina">Datubāze nepieļauj divus aktīvus izsniegumus vienam eksemplāram. Pieejamību aprēķina no eksemplāriem un aktīvajiem izsniegumiem.</p>
+        </section>
+
+        <section class="prezentacijas-sadala" id="sadala-5" aria-labelledby="sadalas-5-virsraksts">
+            {{ sadalas_galvene(5, 'UZBŪVE UN IZVIETOJUMS') }}
+            <div class="satura-ievadrinda"><h2 id="sadalas-5-virsraksts">Divi piekļuves ceļi, viena datubāze</h2><p>Mājaslapa un MCP lasa vienus un tos pašus publiskās vides datus.</p></div>
+            <div class="arhitekturas-celi">
+                <div class="arhitekturas-cels triju-posmu-cels" role="group" aria-label="Pārlūks sazinās ar Flask mājaslapu, kura izmanto PostgreSQL">
+                    <div class="arhitekturas-posms"><strong>Lietotāja pārlūks</strong><small>HTTPS · lapas un veidlapas</small></div><span class="cela-bulta" aria-hidden="true">↔</span>
+                    <div class="arhitekturas-posms posms-flask"><strong>Flask mājaslapa</strong><small>Render · Waitress</small></div><span class="cela-bulta" aria-hidden="true">↔</span>
+                    <div class="arhitekturas-posms posms-dati"><strong>PostgreSQL</strong><small>Render · privāts savienojums</small></div>
+                </div>
+                <div class="arhitekturas-cels cetru-posmu-cels" role="group" aria-label="ChatGPT izsauc MCPCore MCP rīkus, tie lasa Flask API, kas izmanto to pašu PostgreSQL">
+                    <div class="arhitekturas-posms"><strong>ChatGPT</strong><small>MCP klients</small></div><span class="cela-bulta" aria-hidden="true">↔</span>
+                    <div class="arhitekturas-posms"><strong>MCPCore</strong><small>MCP serveris</small></div><span class="cela-bulta" aria-hidden="true">↔</span>
+                    <div class="arhitekturas-posms posms-flask"><strong>Flask API</strong><small>Tā pati lietotne · 3 GET darbības</small></div><span class="cela-bulta" aria-hidden="true">↔</span>
+                    <div class="arhitekturas-posms posms-dati"><strong>Tā pati PostgreSQL</strong><small>Četras saistītas tabulas</small></div>
+                </div>
+            </div>
+            <div class="izvietojuma-fakti"><p><strong>Datu noturība.</strong> PostgreSQL dati saglabājas pēc mājaslapas atkārtotas izvietošanas; tas ir pārbaudīts.</p><p><strong>Vides.</strong> Lokāli izmanto atsevišķu SQLite. Automātiskas sinhronizācijas ar PostgreSQL nav.</p></div>
+        </section>
+
+        <section class="prezentacijas-sadala" id="sadala-6" aria-labelledby="sadalas-6-virsraksts">
+            {{ sadalas_galvene(6, 'MCP RĪKI UN PĀRBAUDES') }}
+            <div class="satura-ievadrinda"><h2 id="sadalas-6-virsraksts">Trīs rīki aktuālo datu nolasīšanai</h2><p>Paņemšana un atgriešana notiek mājaslapā. MCP rīki tikai nolasa datus.</p></div>
+            <div class="satura-divas-kolonnas mcp-parskats">
+                <div class="mcp-riku-saraksts">
+                    <section><code>meklet_instrumentus</code><p>Meklē pēc frāzes; atgriež veidus, ID un pieejamības skaitu.</p></section>
+                    <section><code>instrumenta_pieejamiba</code><p>Pēc veida ID atgriež kopējo, brīvo un aizņemto skaitu un eksemplāru statusus.</p></section>
+                    <section><code>eksemplara_lietotajs</code><p>Pēc inventāra numura atgriež statusu un pašreizējā izmantotāja publisko nosaukumu.</p></section>
+                </div>
+                <section class="mcp-pieradijums" aria-labelledby="mcp-pieradijuma-virsraksts">
+                    <h3 id="mcp-pieradijuma-virsraksts">Izmaiņas redz arī ChatGPT</h3><p>T2 pārbaude: viens veids, četri eksemplāri.</p>
+                    <div class="parbaudes-stavoklis"><strong>Pirms paņemšanas</strong><div><span class="brivo-skaits">3 brīvi</span><span class="aiznemto-skaits">1 aizņemts</span></div><div class="pieejamibas-josla" aria-hidden="true"><span class="tris-brivi"></span></div></div>
+                    <div class="parbaudes-stavoklis"><strong>Pēc URB-002 paņemšanas mājaslapā</strong><div><span class="brivo-skaits">2 brīvi</span><span class="aiznemto-skaits">2 aizņemti</span></div><div class="pieejamibas-josla" aria-hidden="true"><span class="divi-brivi"></span></div></div>
+                    <p class="pieradijuma-piezime">Tā paša jautājuma atkārtots MCP izsaukums atgrieza jauno stāvokli.</p>
+                </section>
+            </div>
+            <div class="satura-apaksa"><p class="satura-atzina">5 reālas ChatGPT pārbaudes: meklēšana, pieejamība, izmantotājs, datu izmaiņa un neesošs eksemplārs ar <code>atrasts: false</code>.</p><a class="satura-saite" href="https://github.com/SentientBoot/Nosleguma_darbs/blob/main/docs/MCP_PARBAUDE.md" target="_blank" rel="noopener">T2 rezultāti un ekrānuzņēmumi {{ ikona('bulta') }}</a></div>
+            <p class="satura-avots">Pārbaude veikta 19.12.2026. Skaitļi ir pārbaudes brīža dati.</p>
+        </section>
+
+        <section class="prezentacijas-sadala" id="sadala-7" aria-labelledby="sadalas-7-virsraksts">
+            {{ sadalas_galvene(7, 'SECINĀJUMI') }}
+            <div class="satura-ievadrinda"><h2 id="sadalas-7-virsraksts">Darbojas pilns instrumenta aprites cikls</h2><p>Meklēšana, paņemšana un atgriešana sasaistīta ar SQL un ChatGPT datu nolasīšanu.</p></div>
+            <div class="satura-divas-kolonnas secinajumu-parskats">
+                <section class="satura-kartite"><h3>Sasniegtais</h3><ul><li>Darbiniekam redzama pieejamība un savi instrumenti.</li><li>Administratoram ir kataloga pārvaldības formas.</li><li>Dati saglabājas pēc Render atkārtotas izvietošanas.</li><li>Trīs MCP rīki izmanto to pašu publiskās vides datubāzi.</li></ul></section>
+                <section class="satura-kartite"><h3>Ierobežojumi</h3><ul><li>Bezmaksas Render serviss pēc neaktivitātes var iemigt.</li><li>Bezmaksas PostgreSQL ir darbības termiņš.</li><li>Meklēšana paredzēta nelielam katalogam.</li><li>Kontus pašlaik izveido privāti terminālī.</li></ul><a class="satura-avota-saite" href="https://render.com/docs/free" target="_blank" rel="noopener">Render bezmaksas plāna nosacījumi</a></section>
+            </div>
+            <div class="projekta-saites"><a class="satura-saite" href="https://instrumentu-aprite-lwui.onrender.com" target="_blank" rel="noopener">Publiskā mājaslapa {{ ikona('bulta') }}</a><a class="satura-saite" href="https://github.com/SentientBoot/Nosleguma_darbs" target="_blank" rel="noopener">GitHub pirmkods {{ ikona('bulta') }}</a><span>MCP: <code>https://instrumentu-aprite.mcpcore.io/mcp</code></span></div>
+        </section>
+    </article>
+{% endblock %}

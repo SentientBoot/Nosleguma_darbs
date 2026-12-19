@@ -7,6 +7,7 @@
     <title>{% block virsraksts %}Instrumentu aprites uzskaites sistēma{% endblock %}</title>
     <meta name="theme-color" content="#173c59">
     <link rel="stylesheet" href="{{ url_for('static', filename='stils.css') }}">
+    {% block papildu_stili %}{% endblock %}
     <script src="{{ url_for('static', filename='saskarne.js') }}" defer></script>
 </head>
 <body>
@@ -19,6 +20,7 @@
         </a>
     <nav class="navigacija" aria-label="Galvenā navigācija">
         <a {% if request.endpoint == 'sakumlapa' %}aria-current="page"{% endif %} href="{{ url_for('sakumlapa') }}">{{ ikona('kaste') }} Instrumenti</a>
+        <a {% if request.endpoint == 'prezentacija' %}aria-current="page"{% endif %} href="{{ url_for('prezentacija') }}">Prezentācija</a>
         {% if current_user.is_authenticated %}
             <a {% if request.endpoint == 'aprite.mani_instrumenti' %}aria-current="page"{% endif %} href="{{ url_for('aprite.mani_instrumenti') }}">Mani instrumenti</a>
             {% if current_user.ir_administrators %}
