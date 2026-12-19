@@ -5,6 +5,7 @@ from flask import Flask, abort, jsonify, render_template, request
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import SQLAlchemyError
 
+from api import api_lapas
 from aprite import aprekinat_pieejamibu, aprites_lapas, iegut_aktivas_izsniegsanas
 from autentifikacija import pieslegt_autentifikaciju
 from datubaze import InstrumentaEksemplars, InstrumentaVeids, db
@@ -32,6 +33,7 @@ def create_app(papildu_iestatijumi=None):
     pieslegt_autentifikaciju(app)
     app.register_blueprint(aprites_lapas)
     app.register_blueprint(parvaldibas_lapas)
+    app.register_blueprint(api_lapas)
 
     @app.get("/health")
     def veselibas_parbaude():
