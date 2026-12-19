@@ -1,0 +1,46 @@
+{% from '_ui.html' import ikona %}
+{% macro eksemplaru_saraksts(veids, pieejamiba, aktivas, no_sakumlapas=false) -%}
+    <p class="pieejamibas-teksts">Brīvi {{ pieejamiba.brivi }} no {{ pieejamiba.kopa }}. Aizņemti: {{ pieejamiba.aiznemti }}.</p>
+    <ul class="eksemplaru-saraksts">
+        {% for eksemplars in veids.eksemplari %}
+            {% set izsniegsana = aktivas.get(eksemplars.id) %}
+            <li class="eksemplars">
+                <div class="eksemplara-info">
+                    <strong class="inventara-numurs">{{ eksemplars.inventara_numurs }}</strong>
+                    {% if izsniegsana %}
+                        <span class="statuss statuss-aiznemts">{{ ikona('pulkstenis') }} Aizņemts</span>
+                        <p class="eksemplara-lietotajs">Izmanto: {{ izsniegsana.darbinieka_vards }}.</p>
+                    {% else %}
+                        <span class="statuss statuss-brivs">{{ ikona('parbaude') }} Pieejams</span>
+                    {% endif %}
+                </div>
+                {% if izsniegsana and current_user.is_authenticated and izsniegsana.darbinieka_id == current_user.id %}
+                    <form class="aprites-forma" method="post" action="{{ url_for('aprite.atgriezt', izsniegsanas_id=izsniegsana.izsniegsanas_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        {% if no_sakumlapas %}{{ atpakal_uz_sakumlapu() }}{% endif %}
+                        <button class="poga poga-sekundara" type="submit">{{ ikona('atgriezt') }} Atgriezt</button>
+                    </form>
+                {% elif not izsniegsana %}
+                    {% if current_user.is_authenticated %}
+                        <form class="aprites-forma" method="post" action="{{ url_for('aprite.panemt', eksemplara_id=eksemplars.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            {% if no_sakumlapas %}{{ atpakal_uz_sakumlapu() }}{% endif %}
+                            <button class="poga" type="submit">{{ ikona('plus') }} Paņemt</button>
+                        </form>
+                    {% else %}
+                        <a class="poga poga-sekundara" href="{{ url_for('autentifikacija.pieteikties') }}">Pieteikties</a>
+                    {% endif %}
+                {% endif %}
+            </li>
+        {% else %}
+            <li class="tukss-saraksts">Šim instrumenta veidam vēl nav pievienotu eksemplāru.</li>
+        {% endfor %}
+    </ul>
+{%- endmacro %}
+
+{% macro atpakal_uz_sakumlapu() -%}
+    <input type="hidden" name="atpakal" value="sakumlapa">
+    <input type="hidden" name="q" value="{{ request.args.get('q', '') }}">
+    <input type="hidden" name="kategorija" value="{{ request.args.get('kategorija', '') }}">
+    {% if request.args.get('tikai_brivie') == '1' %}<input type="hidden" name="tikai_brivie" value="1">{% endif %}
+{%- endmacro %}

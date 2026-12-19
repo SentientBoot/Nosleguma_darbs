@@ -1,51 +1,27 @@
 {% extends 'pamats.html' %}
+{% from '_ui.html' import ikona, attels %}
+{% from '_eksemplari.html' import eksemplaru_saraksts with context %}
 {% block virsraksts %}{{ veids.nosaukums }} — {{ veids.modelis }} | Instrumentu aprite{% endblock %}
 {% block saturs %}
-    <a href="{{ url_for('sakumlapa') }}">Atgriezties instrumentu sarakstā</a>
+    <a class="atpakal-saite" href="{{ url_for('sakumlapa') }}">{{ ikona('atpakal') }} Atgriezties instrumentu sarakstā</a>
+    <div class="instrumenta-pilnais-skats">
+    <div class="detalu-attels">{{ attels(veids) }}<span>Ilustratīvs instrumenta attēls</span></div>
+    <div class="detalu-apraksts">
+    <span class="kategorijas-birka">{{ veids.kategorija|kategorijas_nosaukums }}</span>
     <h1>{{ veids.nosaukums }}</h1>
-    <dl>
+    <dl class="instrumenta-parametri">
         <dt>Ražotājs</dt><dd>{{ veids.razotajs }}</dd>
         <dt>Modelis</dt><dd>{{ veids.modelis }}</dd>
         <dt>Kategorija</dt><dd>{{ veids.kategorija }}</dd>
     </dl>
-    <p>{{ veids.apraksts }}</p>
+    <p class="detalu-teksts">{{ veids.apraksts }}</p>
     {% if current_user.is_authenticated and current_user.ir_administrators %}
-        <p>
-            <a href="{{ url_for('parvaldiba.labot_veidu', veida_id=veids.id) }}">Labot instrumenta veidu</a>
-            <a href="{{ url_for('parvaldiba.pievienot_eksemplaru', veida_id=veids.id) }}">Pievienot eksemplāru</a>
-        </p>
+        <div class="administratora-darbibas"><a class="poga poga-sekundara" href="{{ url_for('parvaldiba.labot_veidu', veida_id=veids.id) }}">Labot instrumenta veidu</a><a class="poga poga-sekundara" href="{{ url_for('parvaldiba.pievienot_eksemplaru', veida_id=veids.id) }}">{{ ikona('plus') }} Pievienot eksemplāru</a></div>
     {% endif %}
 
-    <h2>Fiziskie eksemplāri</h2>
-    <p>Eksemplāru skaits: {{ veids.eksemplari|length }}.</p>
-    <p>Brīvi {{ pieejamiba.brivi }} no {{ pieejamiba.kopa }}. Aizņemti: {{ pieejamiba.aiznemti }}.</p>
-    <ul>
-        {% for eksemplars in veids.eksemplari %}
-            {% set izsniegsana = aktivas.get(eksemplars.id) %}
-            <li>
-                <strong>{{ eksemplars.inventara_numurs }}</strong>
-                {% if izsniegsana %}
-                    <p>Aizņemts. Izmanto: {{ izsniegsana.darbinieka_vards }}.</p>
-                    {% if current_user.is_authenticated and izsniegsana.darbinieka_id == current_user.id %}
-                        <form method="post" action="{{ url_for('aprite.atgriezt', izsniegsanas_id=izsniegsana.izsniegsanas_id) }}">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit">Atgriezt</button>
-                        </form>
-                    {% endif %}
-                {% else %}
-                    <p>Pieejams.</p>
-                    {% if current_user.is_authenticated %}
-                        <form method="post" action="{{ url_for('aprite.panemt', eksemplara_id=eksemplars.id) }}">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit">Paņemt</button>
-                        </form>
-                    {% else %}
-                        <a href="{{ url_for('autentifikacija.pieteikties') }}">Lai paņemtu, piesakies</a>
-                    {% endif %}
-                {% endif %}
-            </li>
-        {% else %}
-            <li>Šim instrumenta veidam vēl nav pievienotu eksemplāru.</li>
-        {% endfor %}
-    </ul>
+    <div class="detalu-eksemplari"><h2>Fiziskie eksemplāri <span class="rezultatu-skaits">{{ veids.eksemplari|length }}</span></h2>
+    {{ eksemplaru_saraksts(veids, pieejamiba, aktivas) }}
+    </div>
+    </div>
+    </div>
 {% endblock %}

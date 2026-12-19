@@ -2,6 +2,7 @@
 
 import click
 from flask import Flask, abort, jsonify, render_template, request
+from flask_login import current_user
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -11,6 +12,7 @@ from autentifikacija import pieslegt_autentifikaciju
 from datubaze import InstrumentaEksemplars, InstrumentaVeids, db
 from iestatijumi import datubazes_savienojums, ieladet_iestatijumus
 from meklesana import iegut_kategorijas, meklet_instrumentu_veidus
+from noformejums import instrumenta_attels, kategorijas_nosaukums
 from parvaldiba import parvaldibas_lapas
 from sakumdati import ievietot_sakumdatus
 
@@ -34,6 +36,8 @@ def create_app(papildu_iestatijumi=None):
     app.register_blueprint(aprites_lapas)
     app.register_blueprint(parvaldibas_lapas)
     app.register_blueprint(api_lapas)
+    app.jinja_env.filters["instrumenta_attels"] = instrumenta_attels
+    app.jinja_env.filters["kategorijas_nosaukums"] = kategorijas_nosaukums
 
     @app.get("/health")
     def veselibas_parbaude():
@@ -84,11 +88,34 @@ def create_app(papildu_iestatijumi=None):
             kluda = "Meklēšanas frāze nedrīkst pārsniegt 200 rakstzīmes."
         elif len(kategorija) > 80 or (kategorija and kategorija not in kategorijas):
             kluda = "Izvēlētā kategorija nav atrasta. Izvēlies kategoriju no saraksta."
-        veidi = [] if kluda else meklet_instrumentu_veidus(fraze, kategorija)
-        aktivas = {} if kluda else iegut_aktivas_izsniegsanas()
-        pieejamiba = aprekinat_pieejamibu(veidi, aktivas)
+        visi_veidi = meklet_instrumentu_veidus("")
+        veidi = [] if kluda else (
+            meklet_instrumentu_veidus(fraze, kategorija) if fraze or kategorija else visi_veidi
+        )
+        aktivas = iegut_aktivas_izsniegsanas()
+        pieejamiba = aprekinat_pieejamibu(visi_veidi, aktivas)
         if tikai_brivie:
             veidi = [veids for veids in veidi if pieejamiba[veids.id]["brivi"] > 0]
+        mani_pie_veida = {
+            veids.id: sum(
+                current_user.is_authenticated and aktivas.get(eksemplars.id, {}).get("darbinieka_id") == current_user.id
+                for eksemplars in veids.eksemplari
+            ) for veids in visi_veidi
+        }
+        kopsavilkums = {
+            "veidi": len(visi_veidi),
+            "brivi": sum(skaits["brivi"] for skaits in pieejamiba.values()),
+            "aiznemti": sum(skaits["aiznemti"] for skaits in pieejamiba.values()),
+            "mani": sum(mani_pie_veida.values()),
+        }
+        kategoriju_bloki = []
+        for kategorijas_vards in kategorijas:
+            kategorijas_veidi = [veids for veids in visi_veidi if veids.kategorija == kategorijas_vards]
+            kategoriju_bloki.append({
+                "nosaukums": kategorijas_vards,
+                "veidu_skaits": len(kategorijas_veidi),
+                "attels": instrumenta_attels(kategorijas_veidi[0]) if kategorijas_veidi else None,
+            })
         return render_template(
             "sakumlapa.html",
             veidi=veidi,
@@ -99,6 +126,10 @@ def create_app(papildu_iestatijumi=None):
             pieejamiba=pieejamiba,
             tikai_brivie=tikai_brivie,
             kluda=kluda,
+            aktivas=aktivas,
+            kopsavilkums=kopsavilkums,
+            mani_pie_veida=mani_pie_veida,
+            kategoriju_bloki=kategoriju_bloki,
         ), 400 if kluda else 200
 
     @app.get("/instrumenti/<int:veida_id>")

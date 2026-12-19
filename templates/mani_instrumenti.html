@@ -1,22 +1,29 @@
 {% extends 'pamats.html' %}
+{% from '_ui.html' import ikona, attels %}
 {% block virsraksts %}Mani instrumenti | Instrumentu aprite{% endblock %}
 {% block saturs %}
     <h1>Mani instrumenti</h1>
     <p>Pašlaik tev izsniegto instrumentu skaits: {{ izsniegsanas|length }}.</p>
-    <ul>
+    <ul class="manu-instrumentu-saraksts" aria-label="Tev izsniegtie eksemplāri">
         {% for izsniegsana in izsniegsanas %}
-            <li>
-                <strong>{{ izsniegsana.eksemplars.inventara_numurs }}</strong>
-                <a href="{{ url_for('instrumenta_skats', veida_id=izsniegsana.eksemplars.veida_id) }}">
-                    {{ izsniegsana.eksemplars.veids.nosaukums }} — {{ izsniegsana.eksemplars.veids.modelis }}
+            {% set veids = izsniegsana.eksemplars.veids %}
+            <li class="mans-instruments">
+                <a class="mana-instrumenta-attels" href="{{ url_for('instrumenta_skats', veida_id=veids.id) }}" tabindex="-1" aria-hidden="true">
+                    {{ attels(veids) }}
                 </a>
-                <form method="post" action="{{ url_for('aprite.atgriezt', izsniegsanas_id=izsniegsana.id) }}">
+                <div class="mana-instrumenta-info">
+                    <span class="kategorijas-birka">{{ veids.kategorija|kategorijas_nosaukums }}</span>
+                    <h2><a href="{{ url_for('instrumenta_skats', veida_id=veids.id) }}">{{ veids.nosaukums }}</a></h2>
+                    <p class="instrumenta-modelis">{{ veids.razotajs }} · {{ veids.modelis }}</p>
+                    <p class="mana-eksemplara-info">Inventāra Nr. <strong>{{ izsniegsana.eksemplars.inventara_numurs }}</strong></p>
+                </div>
+                <form class="aprites-forma" method="post" action="{{ url_for('aprite.atgriezt', izsniegsanas_id=izsniegsana.id) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit">Atgriezt</button>
+                    <button class="poga poga-sekundara" type="submit">{{ ikona('atgriezt') }} Atgriezt</button>
                 </form>
             </li>
         {% else %}
-            <li>Tev pašlaik nav paņemtu instrumentu.</li>
+            <li class="mani-instrumenti-tukss">{{ ikona('riki') }}<p>Tev pašlaik nav paņemtu instrumentu.</p><a class="poga poga-sekundara" href="{{ url_for('sakumlapa') }}">Atvērt instrumentu katalogu {{ ikona('bulta') }}</a></li>
         {% endfor %}
     </ul>
 {% endblock %}

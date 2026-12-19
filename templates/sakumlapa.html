@@ -1,45 +1,89 @@
 {% extends 'pamats.html' %}
+{% from '_ui.html' import ikona, attels %}
+{% from '_eksemplari.html' import eksemplaru_saraksts with context %}
 {% block saturs %}
-    <h1>Instrumentu aprites uzskaites sistēma</h1>
-    <h2>Instrumentu saraksts</h2>
-    <form method="get" action="{{ url_for('sakumlapa') }}">
-        <p><label for="meklesana">Meklēt instrumentu</label>
-            <input id="meklesana" name="q" type="search" value="{{ fraze }}" maxlength="200"
-                   placeholder="Nosaukums, ražotājs, modelis vai inventāra numurs">
-        </p>
-        <p><label for="kategorija">Kategorija</label>
-            <select id="kategorija" name="kategorija">
-                <option value="">Visas kategorijas</option>
-                {% for kategorija in kategorijas %}
-                    <option value="{{ kategorija }}" {% if kategorija == atlasita_kategorija %}selected{% endif %}>{{ kategorija }}</option>
-                {% endfor %}
-            </select>
-        </p>
-        <p><label>
-            <input name="tikai_brivie" type="checkbox" value="1" {% if tikai_brivie %}checked{% endif %}>
-            Tikai instrumenti ar brīviem eksemplāriem
-        </label></p>
-        <button type="submit">Meklēt</button>
-        <a href="{{ url_for('sakumlapa') }}">Notīrīt atlasi</a>
-    </form>
+    <div class="lapas-virsraksts">
+        <p class="virsraksta-ievads">INSTRUMENTI TAVAM DARBAM</p>
+        <h1>Instrumentu katalogs</h1>
+        <p class="lapas-apraksts">Atrodi vajadzīgo instrumentu un pārbaudi tā pieejamību.</p>
+    </div>
 
-    {% if kluda %}
-        <p role="alert">{{ kluda }}</p>
-    {% else %}
-        <p role="status">Atrasto veidu skaits: {{ veidi|length }}. Eksemplāri kopā: {{ eksemplaru_skaits }}.</p>
-        {% for veids in veidi %}
-            <article>
-                <h3><a href="{{ url_for('instrumenta_skats', veida_id=veids.id) }}">{{ veids.nosaukums }}</a></h3>
-                <p>Ražotājs: {{ veids.razotajs }}. Modelis: {{ veids.modelis }}.</p>
-                <p>Kategorija: {{ veids.kategorija }}.</p>
-                <p>{{ veids.apraksts }}</p>
-                <p>Eksemplāru skaits: {{ veids.eksemplari|length }}.</p>
-                <p>Brīvi {{ pieejamiba[veids.id].brivi }} no {{ pieejamiba[veids.id].kopa }}.
-                    Aizņemti: {{ pieejamiba[veids.id].aiznemti }}.</p>
-                <p>Inventāra numuri: {{ veids.eksemplari|map(attribute='inventara_numurs')|join(', ') }}.</p>
-            </article>
-        {% else %}
-            <p>Atbilstoši instrumenti nav atrasti. Pamēģini citu frāzi vai notīri atlasi.</p>
+    <section class="kopsavilkums" aria-label="Visas sistēmas kopsavilkums">
+        <div class="statistika"><span class="statistikas-ikona">{{ ikona('kaste') }}</span><div><span class="statistikas-nosaukums">Instrumentu veidi</span><strong>{{ kopsavilkums.veidi }}</strong></div></div>
+        <div class="statistika"><span class="statistikas-ikona ir-brivs">{{ ikona('parbaude') }}</span><div><span class="statistikas-nosaukums">Brīvie eksemplāri</span><strong>{{ kopsavilkums.brivi }}</strong></div></div>
+        <div class="statistika"><span class="statistikas-ikona ir-aiznemts">{{ ikona('pulkstenis') }}</span><div><span class="statistikas-nosaukums">Aizņemtie eksemplāri</span><strong>{{ kopsavilkums.aiznemti }}</strong></div></div>
+        {% if current_user.is_authenticated %}
+        <a class="statistika mana-statistika" href="{{ url_for('aprite.mani_instrumenti') }}"><span class="statistikas-ikona">{{ ikona('lietotajs') }}</span><div><span class="statistikas-nosaukums">Manā lietošanā</span><strong>{{ kopsavilkums.mani }}</strong></div>{{ ikona('bulta') }}</a>
+        {% endif %}
+    </section>
+
+    {% if kategoriju_bloki %}
+    <section class="kategoriju-sadala" aria-labelledby="kategoriju-virsraksts">
+        <div class="sadalas-virsraksts"><h2 id="kategoriju-virsraksts">Instrumentu grupas</h2><a class="teksta-saite" href="{{ url_for('sakumlapa') }}#instrumenti">Visi instrumenti {{ ikona('bulta') }}</a></div>
+        <nav class="kategoriju-rezgis" aria-label="Instrumentu kategorijas">
+        {% for bloks in kategoriju_bloki %}
+            <a class="kategorijas-kartite{% if bloks.nosaukums == atlasita_kategorija %} ir-atlasita{% endif %}"
+               href="{{ url_for('sakumlapa', kategorija=bloks.nosaukums, q=fraze or none, tikai_brivie='1' if tikai_brivie else none) }}#instrumenti" {% if bloks.nosaukums == atlasita_kategorija %}aria-current="true"{% endif %}>
+                {% if bloks.attels %}<img src="{{ url_for('static', filename=bloks.attels) }}" alt="" width="80" height="80" loading="lazy">{% else %}<span class="kategorijas-ikona">{{ ikona('riki') }}</span>{% endif %}
+                <span class="kategorijas-nosaukums">{{ bloks.nosaukums|kategorijas_nosaukums }}</span><small>Veidi: {{ bloks.veidu_skaits }}</small>
+            </a>
         {% endfor %}
+        </nav>
+    </section>
     {% endif %}
+
+    <section class="instrumentu-sadala" id="instrumenti" aria-labelledby="instrumentu-virsraksts">
+        <div class="sadalas-virsraksts"><h2 id="instrumentu-virsraksts">{{ atlasita_kategorija|kategorijas_nosaukums if atlasita_kategorija else 'Instrumentu saraksts' }}</h2><span class="rezultatu-skaits">{{ veidi|length }} veidi</span></div>
+        <form class="meklesanas-forma" method="get" action="{{ url_for('sakumlapa') }}#instrumenti">
+            <div class="meklesanas-lauks"><label class="tikai-lasitajiem" for="meklesana">Meklēt instrumentu</label>{{ ikona('meklet') }}<input id="meklesana" name="q" type="search" value="{{ fraze }}" maxlength="200" placeholder="Meklēt pēc nosaukuma, modeļa vai inventāra numura"></div>
+            <label class="kategorijas-atlase"><span class="tikai-lasitajiem">Kategorija</span><select id="kategorija" name="kategorija"><option value="">Visas kategorijas</option>{% for kategorija in kategorijas %}<option value="{{ kategorija }}" {% if kategorija == atlasita_kategorija %}selected{% endif %}>{{ kategorija|kategorijas_nosaukums }}</option>{% endfor %}</select></label>
+            <label class="brivo-atlase"><input name="tikai_brivie" type="checkbox" value="1" {% if tikai_brivie %}checked{% endif %}> Tikai brīvie</label>
+            <button class="poga" type="submit">Meklēt</button>
+        </form>
+        {% if fraze or atlasita_kategorija or tikai_brivie %}<div class="atlases-rinda"><span>{% if fraze %}Meklējums: <strong>“{{ fraze }}”</strong>{% else %}Piemērota instrumentu atlase{% endif %}</span><a class="teksta-saite" href="{{ url_for('sakumlapa') }}#instrumenti">{{ ikona('krusts') }} Notīrīt atlasi</a></div>{% endif %}
+        {% if kluda %}
+            <p class="kludas-pazinojums" role="alert">{{ kluda }}</p>
+        {% else %}
+            <p class="rezultatu-pazinojums" role="status">Atrasto veidu skaits: {{ veidi|length }}. Eksemplāri kopā: {{ eksemplaru_skaits }}.</p>
+            <div class="instrumentu-rezgis">
+            {% for veids in veidi %}
+                {% set skaits = pieejamiba[veids.id] %}
+                <article class="instrumenta-kartite">
+                    <a class="instrumenta-attels" href="{{ url_for('instrumenta_skats', veida_id=veids.id) }}" tabindex="-1" aria-hidden="true">{{ attels(veids) }}</a>
+                    <div class="kartites-saturs">
+                        <span class="kategorijas-birka">{{ veids.kategorija|kategorijas_nosaukums }}</span>
+                        <h3><a href="{{ url_for('instrumenta_skats', veida_id=veids.id) }}">{{ veids.nosaukums }}</a></h3>
+                        <p class="instrumenta-modelis">{{ veids.razotajs }} <span>·</span> {{ veids.modelis }}</p>
+                        <div class="kartites-pieejamiba"><div><strong>Brīvi {{ skaits.brivi }} no {{ skaits.kopa }}</strong><span>Aizņemti: {{ skaits.aiznemti }}</span></div><meter min="0" max="{{ skaits.kopa or 1 }}" value="{{ skaits.brivi }}" aria-label="Brīvo eksemplāru īpatsvars">{{ skaits.brivi }} no {{ skaits.kopa }}</meter></div>
+                        <div class="kartites-darbibas">
+                            {% if current_user.is_authenticated and skaits.brivi > 0 %}
+                                <a class="poga" href="{{ url_for('instrumenta_skats', veida_id=veids.id) }}" data-atvert-logu="instrumenta-logs-{{ veids.id }}">{{ ikona('plus') }} Paņemt</a>
+                            {% else %}
+                                <a class="poga poga-sekundara" href="{{ url_for('instrumenta_skats', veida_id=veids.id) }}" data-atvert-logu="instrumenta-logs-{{ veids.id }}">Apskatīt {{ ikona('bulta') }}</a>
+                            {% endif %}
+                            {% if current_user.is_authenticated and mani_pie_veida[veids.id] > 0 %}
+                                <a class="poga poga-sekundara" href="{{ url_for('instrumenta_skats', veida_id=veids.id) }}" data-atvert-logu="instrumenta-logs-{{ veids.id }}">{{ ikona('atgriezt') }} Atgriezt</a>
+                            {% elif current_user.is_authenticated and skaits.brivi > 0 %}
+                                <a class="kartites-detalas" href="{{ url_for('instrumenta_skats', veida_id=veids.id) }}">Detaļas {{ ikona('bulta') }}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            {% else %}
+                <div class="tuksa-atlase">{{ ikona('meklet') }}<h3>Atbilstoši instrumenti nav atrasti.</h3><p>Pamēģini citu frāzi vai notīri atlasi.</p><a class="poga poga-sekundara" href="{{ url_for('sakumlapa') }}">Skatīt visus instrumentus</a></div>
+            {% endfor %}
+            </div>
+
+            {% for veids in veidi %}
+            <dialog class="instrumenta-logs" id="instrumenta-logs-{{ veids.id }}" aria-labelledby="loga-virsraksts-{{ veids.id }}">
+                <div class="loga-galvene"><span class="virsraksta-ievads">INSTRUMENTA DETAĻAS</span><button class="loga-aizversana" type="button" data-aizvert-logu aria-label="Aizvērt detaļu logu">{{ ikona('krusts') }}</button></div>
+                <div class="loga-instruments">{{ attels(veids) }}<div><span class="kategorijas-birka">{{ veids.kategorija|kategorijas_nosaukums }}</span><h2 id="loga-virsraksts-{{ veids.id }}">{{ veids.nosaukums }}</h2><p class="instrumenta-modelis">{{ veids.razotajs }} · {{ veids.modelis }}</p></div></div>
+                <p class="loga-apraksts">{{ veids.apraksts }}</p>
+                <h3>Izvēlies konkrēto eksemplāru</h3>
+                {{ eksemplaru_saraksts(veids, pieejamiba[veids.id], aktivas, true) }}
+                <div class="loga-kajene"><span>Ilustratīvs instrumenta attēls</span><a class="teksta-saite" href="{{ url_for('instrumenta_skats', veida_id=veids.id) }}">Atvērt pilnu skatu {{ ikona('bulta') }}</a></div>
+            </dialog>
+            {% endfor %}
+        {% endif %}
+    </section>
 {% endblock %}

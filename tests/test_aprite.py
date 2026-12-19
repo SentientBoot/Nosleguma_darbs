@@ -9,6 +9,7 @@ import secrets
 from tempfile import TemporaryDirectory
 from threading import Barrier
 import unittest
+from urllib.parse import parse_qs, urlsplit
 
 from sqlalchemy.exc import IntegrityError
 
@@ -196,11 +197,11 @@ class ApritesParbaudes(unittest.TestCase):
             self.sutit_formu(klients, self.panemsanas_adrese(numurs))
         self.assertIn("Brīvi 0 no 3", klients.get("/", query_string={"q": "URB-18"}).text)
         atlase = {"q": "URB-18", "tikai_brivie": "1"}
-        self.assertNotIn("<article>", klients.get("/", query_string=atlase).text)
+        self.assertNotRegex(klients.get("/", query_string=atlase).text, r"<article\b")
         izsniegsanas_id = self.aktivas()[0][0]
         self.sutit_formu(klients, f"/izsniegsanas/{izsniegsanas_id}/atgriezt")
         atbilde = klients.get("/", query_string=atlase)
-        self.assertIn("<article>", atbilde.text)
+        self.assertRegex(atbilde.text, r"<article\b")
         self.assertIn("Brīvi 1 no 3", atbilde.text)
 
     def test_divi_vienlaicigi_panemsanas_meginajumi(self):
@@ -246,6 +247,43 @@ class ApritesParbaudes(unittest.TestCase):
                 with self.assertRaises(IntegrityError):
                     db.session.commit()
                 db.session.rollback()
+
+    def test_sakumlapas_darbibas_saglaba_atlasi_un_atjauno_datus(self):
+        klients = self.pieteikties()
+        atlase = {"atpakal": "sakumlapa", "q": "URB-18", "kategorija": "Urbšana", "tikai_brivie": "1"}
+        panemts = self.sutit_formu(klients, self.panemsanas_adrese(), **atlase)
+        adrese = urlsplit(panemts.location)
+        self.assertEqual(panemts.status_code, 302)
+        self.assertEqual((adrese.scheme, adrese.netloc, adrese.path), ("", "", "/"))
+        self.assertEqual(parse_qs(adrese.query), {"q": ["URB-18"], "kategorija": ["Urbšana"], "tikai_brivie": ["1"]})
+        self.assertIn("Brīvi 2 no 3", klients.get(panemts.location).text)
+        izsniegsanas_id = self.aktivas()[0][0]
+        atgriezts = self.sutit_formu(klients, f"/izsniegsanas/{izsniegsanas_id}/atgriezt", **atlase)
+        self.assertEqual(atgriezts.location, panemts.location)
+        self.assertEqual(self.aktivas(), [])
+        self.assertIn("Brīvi 3 no 3", klients.get(atgriezts.location).text)
+
+    def test_sakumlapas_atgriesanas_merkis_neatcel_atlaujas_vai_csrf(self):
+        ipasnieks = self.pieteikties(0)
+        self.assertEqual(ipasnieks.post(self.panemsanas_adrese(), data={"atpakal": "sakumlapa"}).status_code, 400)
+        self.assertEqual(self.aktivas(), [])
+        self.sutit_formu(ipasnieks, self.panemsanas_adrese(), atpakal="sakumlapa")
+        izsniegsanas_id = self.aktivas()[0][0]
+        for konts in (1, 2):
+            klients = self.pieteikties(konts)
+            atbilde = self.sutit_formu(klients, f"/izsniegsanas/{izsniegsanas_id}/atgriezt", atpakal="sakumlapa")
+            self.assertEqual(atbilde.status_code, 403)
+        self.assertEqual(len(self.aktivas()), 1)
+
+    def test_darbibas_atgriesanas_merkis_nevar_noradit_areju_adresi(self):
+        klients = self.pieteikties()
+        atbilde = self.sutit_formu(klients, self.panemsanas_adrese(), atpakal="https://example.org/")
+        self.assertEqual(atbilde.location, f"/instrumenti/{self.veida_id}")
+        izsniegsanas_id = self.aktivas()[0][0]
+        atbilde = self.sutit_formu(klients, f"/izsniegsanas/{izsniegsanas_id}/atgriezt", atpakal="sakumlapa", q="https://example.org/")
+        adrese = urlsplit(atbilde.location)
+        self.assertEqual((adrese.scheme, adrese.netloc, adrese.path), ("", "", "/"))
+        self.assertEqual(parse_qs(adrese.query), {"q": ["https://example.org/"]})
 
     def test_publiskaja_skata_nav_konta_piekluves_datu(self):
         klients = self.pieteikties()

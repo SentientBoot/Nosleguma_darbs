@@ -1,6 +1,6 @@
 """Instrumentu pieejamība, izsniegšana un atgriešana."""
 
-from flask import Blueprint, abort, flash, redirect, render_template, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
@@ -41,6 +41,20 @@ def iegut_ierakstu(modelis, identifikators):
     return db.get_or_404(modelis, identifikators)
 
 
+def pec_darbibas(veida_id):
+    # Atgriešanās mērķis ir mūsu maršruts, nevis lietotāja iesniegta URL adrese.
+    if request.form.get("atpakal") == "sakumlapa":
+        atlase = {}
+        if request.form.get("q"):
+            atlase["q"] = request.form["q"][:200]
+        if request.form.get("kategorija"):
+            atlase["kategorija"] = request.form["kategorija"][:80]
+        if request.form.get("tikai_brivie") == "1":
+            atlase["tikai_brivie"] = "1"
+        return redirect(url_for("sakumlapa", **atlase))
+    return redirect(url_for("instrumenta_skats", veida_id=veida_id))
+
+
 @aprites_lapas.post("/eksemplari/<int:eksemplara_id>/panemt")
 @login_required
 def panemt(eksemplara_id):
@@ -58,7 +72,7 @@ def panemt(eksemplara_id):
         flash("Šo eksemplāru nevar izsniegt. Iespējams, tas jau ir aizņemts. Pārlādē lapu.")
     else:
         flash(f"Instruments {inventara_numurs} ir paņemts lietošanā.")
-    return redirect(url_for("instrumenta_skats", veida_id=veida_id))
+    return pec_darbibas(veida_id)
 
 
 @aprites_lapas.post("/izsniegsanas/<int:izsniegsanas_id>/atgriezt")
@@ -80,7 +94,7 @@ def atgriezt(izsniegsanas_id):
     else:
         db.session.rollback()
         flash("Šī izsniegšana jau ir atgriezta. Pārlādē lapu.")
-    return redirect(url_for("instrumenta_skats", veida_id=veida_id))
+    return pec_darbibas(veida_id)
 
 
 @aprites_lapas.get("/mani-instrumenti")

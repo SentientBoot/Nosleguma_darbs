@@ -1,0 +1,305 @@
+:root {
+    color-scheme: light;
+    --fons: #f5f7fa;
+    --virsma: #fff;
+    --teksts: #1d3043;
+    --klusais: #647284;
+    --linija: #e3e8ef;
+    --zils: #204e72;
+    --zils-tumss: #173c59;
+    --zils-gaišs: #edf3fa;
+    --zals: #16784e;
+    --zals-gaišs: #eaf6ef;
+    --dzintars: #9c610e;
+    --dzintars-gaišs: #fff5e5;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+body { margin: 0; background: var(--fons); color: var(--teksts); font-size: 15px; line-height: 1.55; }
+a { color: var(--zils); text-decoration: none; }
+a:hover { color: var(--zils-tumss); }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button, .poga { border-radius: 8px; }
+button:disabled { cursor: wait; opacity: .65; }
+:focus-visible { outline: 3px solid #6398c2; outline-offset: 4px; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p { margin-top: 0; }
+h1, h2, h3 { line-height: 1.25; }
+h1 { margin-bottom: 12px; font-size: clamp(29px, 3.2vw, 39px); font-weight: 720; letter-spacing: -.035em; }
+h2 { margin-bottom: 16px; font-size: 22px; font-weight: 680; letter-spacing: -.025em; }
+h3 { font-size: 18px; font-weight: 650; }
+.ikona { display: inline-block; flex: 0 0 auto; vertical-align: middle; }
+.tikai-lasitajiem { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.parlekt { position: fixed; top: -80px; left: 16px; z-index: 100; padding: 12px 20px; background: var(--zils); color: #fff; }
+.parlekt:focus { top: 10px; }
+.galvene { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.97); border-bottom: 1px solid var(--linija); }
+.galvenes-saturs { display: flex; justify-content: space-between; align-items: center; gap: 24px; max-width: 1248px; min-height: 82px; margin: auto; padding: 12px 24px; }
+.zimols { display: inline-flex; align-items: center; gap: 12px; color: var(--teksts); flex-shrink: 0; font-size: 19px; font-weight: 720; letter-spacing: -.025em; }
+.zimols small { display: block; margin-top: 1px; color: var(--klusais); font-size: 9px; font-weight: 600; letter-spacing: .16em; }
+.zimola-zime { display: grid; width: 43px; height: 43px; place-items: center; border-radius: 11px; background: var(--zils-tumss); color: #fff; }
+.zimola-zime .ikona { width: 25px; height: 25px; }
+.navigacija { display: flex; align-items: center; gap: 7px; }
+.navigacija>a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 43px; padding: 9px 13px; border-radius: 7px; color: #536274; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.navigacija>a:hover, .navigacija>a[aria-current="page"] { background: var(--zils-gaišs); color: var(--zils); }
+.navigacija .pieteikties-saite { padding: 10px 18px; color: #fff; background: var(--zils); }
+.navigacija .pieteikties-saite:hover { color: #fff; background: var(--zils-tumss); }
+.navigacija .konta-saite { margin-left: 7px; }
+.iziesanas-forma { margin: 0; }
+.iziet-poga { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 8px 10px; border: 0; background: transparent; color: var(--klusais); font-size: 13px; }
+.iziet-poga:hover { background: var(--fons); }
+.lapas-ietvars { max-width: 1248px; min-height: calc(100vh - 163px); margin: auto; padding: 34px 24px 56px; }
+.lapas-virsraksts { margin: 0 0 27px; }
+.virsraksta-ievads { margin-bottom: 8px; color: var(--zils); font-size: 10px; font-weight: 750; letter-spacing: .13em; }
+.lapas-apraksts { margin: 0; color: var(--klusais); font-size: 15px; }
+.kopsavilkums { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 35px; }
+.statistika { display: flex; align-items: center; gap: 15px; padding: 20px 22px; border: 1px solid var(--linija); border-radius: 11px; background: var(--virsma); color: var(--teksts); }
+.statistikas-ikona { display: grid; width: 46px; height: 46px; place-items: center; flex-shrink: 0; border-radius: 11px; background: var(--zils-gaišs); color: var(--zils); }
+.statistikas-ikona .ikona { width: 23px; height: 23px; }
+.statistikas-ikona.ir-brivs { color: var(--zals); background: var(--zals-gaišs); }
+.statistikas-ikona.ir-aiznemts { color: var(--dzintars); background: var(--dzintars-gaišs); }
+.statistikas-nosaukums { display: block; margin-bottom: 3px; color: var(--klusais); font-size: 12px; }
+.statistika strong { display: block; font-size: 28px; line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mana-statistika>.ikona { margin-left: auto; color: #98a6b5; width: 17px; }
+.mana-statistika:hover { border-color: #9db4ca; }
+.sadalas-virsraksts { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
+.sadalas-virsraksts h2 { margin: 0; font-size: 20px; }
+.teksta-saite { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+.teksta-saite .ikona { width: 15px; height: 15px; }
+.teksta-saite:hover { text-decoration: underline; }
+.kategoriju-sadala { margin-bottom: 34px; }
+.kategoriju-rezgis { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 13px; }
+.kategorijas-kartite { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 9px 10px 14px; border: 1px solid var(--linija); border-radius: 10px; background: #fff; color: var(--teksts); text-align: center; transition: border-color .15s, box-shadow .15s; }
+.kategorijas-kartite:hover { border-color: #a4bbcf; box-shadow: 0 4px 12px #203c5510; }
+.kategorijas-kartite.ir-atlasita { border-color: var(--zils); box-shadow: 0 0 0 1px var(--zils); }
+.kategorijas-kartite img { width: 72px; height: 72px; object-fit: contain; mix-blend-mode: multiply; }
+.kategorijas-nosaukums { font-size: 12px; font-weight: 650; line-height: 1.3; }
+.kategorijas-kartite small { color: var(--klusais); font-size: 10px; }
+.kategorijas-ikona { display: grid; width: 72px; height: 72px; place-items: center; color: var(--zils); }
+.kategorijas-ikona .ikona { width: 36px; height: 36px; }
+.instrumentu-sadala { scroll-margin-top: 100px; }
+.rezultatu-skaits { display: inline-block; padding: 3px 10px; border: 1px solid var(--linija); border-radius: 5px; background: #fff; color: var(--klusais); font-size: 11px; font-weight: 500; white-space: nowrap; }
+.meklesanas-forma { display: flex; align-items: center; gap: 11px; padding: 14px; border: 1px solid var(--linija); border-radius: 10px; background: #fff; }
+.meklesanas-lauks { position: relative; flex: 1 1 340px; min-width: 160px; }
+.meklesanas-lauks>.ikona { position: absolute; top: 13px; left: 13px; width: 18px; height: 18px; color: #7d8b9b; }
+input:not([type="checkbox"]):not([type="hidden"]), select, textarea { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #d5dee8; border-radius: 7px; background: #fff; color: var(--teksts); font-size: 14px; }
+input::placeholder, textarea::placeholder { color: #7c8796; }
+input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #b94a48; }
+.meklesanas-lauks input { padding-left: 40px !important; height: 44px; font-size: 12px !important; }
+.kategorijas-atlase { flex: 0 1 210px; }
+.kategorijas-atlase select { height: 44px; font-size: 12px; }
+.brivo-atlase { display: inline-flex; align-items: center; gap: 7px; padding: 0 4px; color: #526174; font-size: 12px; white-space: nowrap; }
+input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: var(--zils); flex-shrink: 0; }
+.poga, main button:not(.loga-aizversana) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 10px 16px; border: 1px solid var(--zils); border-radius: 7px; background: var(--zils); color: #fff; font-size: 13px; font-weight: 600; line-height: 1.3; text-decoration: none; transition: background .15s; white-space: nowrap; }
+.poga:hover, main button:not(.loga-aizversana):hover { background: var(--zils-tumss); color: #fff; }
+.poga .ikona { width: 17px; height: 17px; }
+.poga-sekundara, main button.poga-sekundara { border-color: #d7e0e9; background: #fff; color: var(--zils); }
+.poga-sekundara:hover, main button.poga-sekundara:hover { border-color: #acbfce; background: var(--zils-gaišs); color: var(--zils); }
+.atlases-rinda { display: flex; justify-content: space-between; gap: 12px; margin: 14px 0 0; color: var(--klusais); font-size: 12px; }
+.rezultatu-pazinojums { margin: 12px 1px 17px; color: var(--klusais); font-size: 11px; }
+.instrumentu-rezgis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 23px; }
+.instrumenta-kartite { min-width: 0; overflow: hidden; border: 1px solid var(--linija); border-radius: 12px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+.instrumenta-kartite:hover { border-color: #bbcad8; box-shadow: 0 7px 22px #19344a0b; }
+.instrumenta-attels { display: flex; align-items: center; justify-content: center; height: 218px; padding: 10px 30px; background: #f0f4f8; border-bottom: 1px solid #e8edf2; }
+.instrumenta-attels img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.attela-aizvietotajs { display: grid; width: 100%; height: 100%; min-height: 140px; place-items: center; color: #89a0b5; }
+.attela-aizvietotajs .ikona { width: 72px; height: 72px; }
+.kartites-saturs { padding: 19px 21px 20px; }
+.kategorijas-birka { display: inline-block; margin-bottom: 8px; color: var(--zils); font-size: 10px; font-weight: 650; }
+.kartites-saturs h3 { min-height: 25px; margin-bottom: 6px; font-size: 18px; letter-spacing: -.025em; }
+.kartites-saturs h3 a { color: var(--teksts); }
+.kartites-saturs h3 a:hover { color: var(--zils); }
+.instrumenta-modelis { margin: 0 0 18px; color: var(--klusais); font-size: 12px; }
+.instrumenta-modelis>span { padding: 0 5px; color: #a1adba; }
+.kartites-pieejamiba { margin-top: 16px; padding-top: 15px; border-top: 1px solid var(--linija); }
+.kartites-pieejamiba>div { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; }
+.kartites-pieejamiba strong { color: var(--zals); font-weight: 650; }
+.kartites-pieejamiba span { color: var(--klusais); }
+meter { display: block; width: 100%; height: 6px; margin: 9px 0 0; border: 0; border-radius: 4px; background: #e9edf2; }
+meter::-webkit-meter-bar { height: 6px; border: 0; background: #e9edf2; border-radius: 4px; }
+meter::-webkit-meter-optimum-value { background: var(--zals); border-radius: 4px; }
+meter::-moz-meter-bar { background: var(--zals); border-radius: 4px; }
+.kartites-darbibas { display: flex; align-items: center; gap: 10px; margin-top: 19px; }
+.kartites-darbibas>.poga { flex: 1; min-width: 0; }
+.kartites-detalas { display: flex; align-items: center; gap: 4px; margin-left: auto; padding: 8px 0 8px 12px; font-size: 12px; }
+.kartites-detalas>.ikona { width: 15px; height: 15px; }
+.tuksa-atlase { grid-column: 1/-1; padding: 50px 20px; border: 1px dashed #cbd6e1; border-radius: 10px; background: #fff; text-align: center; }
+.tuksa-atlase>.ikona { width: 35px; height: 35px; margin-bottom: 13px; color: #6b859e; }
+.tuksa-atlase h3 { margin-bottom: 8px; }
+.tuksa-atlase p { margin-bottom: 20px; color: var(--klusais); }
+.pazinojums, .kludas-pazinojums, main>[role="alert"] { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 22px; padding: 13px 17px; border: 1px solid #bcdcc8; border-radius: 8px; background: var(--zals-gaišs); color: #25553a; font-size: 13px; }
+.kludas-pazinojums, main>[role="alert"] { margin-top: 18px; border-color: #eac6c1; background: #fff1ef; color: #913e35; }
+.pazinojums>.ikona { margin-top: 2px; }
+.logs-atverts { overflow: hidden; }
+.instrumenta-logs { width: min(660px, calc(100% - 32px)); max-height: calc(100dvh - 48px); padding: 26px; border: 1px solid var(--linija); border-radius: 15px; color: var(--teksts); background: #fff; box-shadow: 0 24px 90px #0f233e4a; }
+.instrumenta-logs::backdrop { background: #11253b85; backdrop-filter: blur(3px); }
+.loga-galvene { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 17px; }
+.loga-galvene .virsraksta-ievads { margin: 0; }
+.loga-aizversana { display: grid; width: 35px; height: 35px; padding: 0; place-items: center; border: 1px solid var(--linija); background: #fff; color: var(--klusais); }
+.loga-aizversana:hover { background: var(--fons); }
+.loga-instruments { display: flex; align-items: center; gap: 20px; }
+.loga-instruments>img, .loga-instruments>.attela-aizvietotajs { width: 120px; height: 120px; min-height: 0; flex-shrink: 0; object-fit: contain; border-radius: 9px; background: #f0f4f8; }
+.loga-instruments h2 { margin: 0 0 7px; font-size: 23px; }
+.loga-instruments .instrumenta-modelis { margin: 0; }
+.loga-apraksts { margin: 18px 0 24px; color: var(--klusais); font-size: 13px; }
+.instrumenta-logs>h3 { margin-bottom: 9px; font-size: 16px; }
+.pieejamibas-teksts { color: var(--klusais); font-size: 12px; }
+.eksemplaru-saraksts { list-style: none; margin: 16px 0 0; padding: 0; }
+.eksemplars { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 0; border-top: 1px solid var(--linija); }
+.eksemplara-info { min-width: 0; }
+.inventara-numurs { margin-right: 10px; font-size: 14px; letter-spacing: .02em; }
+.statuss { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 5px; font-size: 10px; font-weight: 600; white-space: nowrap; }
+.statuss .ikona { width: 12px; height: 12px; }
+.statuss-brivs { color: var(--zals); background: var(--zals-gaišs); }
+.statuss-aiznemts { color: var(--dzintars); background: var(--dzintars-gaišs); }
+.eksemplara-lietotajs { margin: 5px 0 0; color: var(--klusais); font-size: 12px; overflow-wrap: anywhere; }
+.aprites-forma { flex-shrink: 0; margin: 0; }
+.loga-kajene { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--linija); }
+.loga-kajene>span { color: var(--klusais); font-size: 10px; }
+.atpakal-saite { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 25px; color: var(--klusais); font-size: 13px; }
+.instrumenta-pilnais-skats { display: grid; grid-template-columns: minmax(240px, .85fr) minmax(0, 1.15fr); gap: 40px; align-items: start; }
+.detalu-attels { position: sticky; top: 112px; display: flex; flex-direction: column; align-items: center; padding: 22px; border: 1px solid var(--linija); border-radius: 13px; background: #f0f4f8; }
+.detalu-attels img { width: 100%; aspect-ratio: 1; object-fit: contain; mix-blend-mode: multiply; }
+.detalu-attels>span:not(.attela-aizvietotajs) { padding: 12px 0 0; color: var(--klusais); font-size: 11px; }
+.detalu-apraksts { padding-top: 8px; }
+.detalu-apraksts h1 { margin: 5px 0 23px; font-size: 32px; }
+.instrumenta-parametri { display: grid; grid-template-columns: 90px 1fr; gap: 9px 15px; margin: 0 0 24px; font-size: 13px; }
+.instrumenta-parametri dt { color: var(--klusais); }
+.instrumenta-parametri dd { margin: 0; font-weight: 600; }
+.detalu-teksts { color: var(--klusais); font-size: 14px; }
+.administratora-darbibas { display: flex; flex-wrap: wrap; gap: 9px; margin: 24px 0; }
+.detalu-eksemplari { margin-top: 30px; padding: 24px; border: 1px solid var(--linija); border-radius: 12px; background: #fff; }
+.detalu-eksemplari h2 { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-size: 20px; }
+.tukss-saraksts { padding: 20px; color: var(--klusais); }
+main>form:not(.meklesanas-forma) { max-width: 620px; margin-top: 25px; padding: 26px; border: 1px solid var(--linija); border-radius: 12px; background: #fff; }
+main>form label { display: block; margin-bottom: 7px; color: var(--teksts); font-size: 13px; font-weight: 600; }
+main>form input:not([type="hidden"]), main>form textarea { margin-top: 6px; }
+main>form>p { margin-bottom: 19px; }
+main>form [role="alert"] { display: block; margin: 6px 0; color: #a13e37; font-size: 12px; }
+main>form>button { margin-top: 3px; }
+main>ul { max-width: 950px; padding: 0; list-style: none; }
+main>ul>li { margin: 12px 0; padding: 22px; border: 1px solid var(--linija); border-radius: 10px; background: #fff; }
+main>ul>li>strong { display: block; margin-bottom: 7px; }
+main>ul>li>form { margin-top: 13px; }
+main>ul>li>p { color: var(--klusais); font-size: 13px; }
+main>ul>li>a { display: inline-block; margin-right: 15px; }
+main>ul.manu-instrumentu-saraksts { display: grid; gap: 16px; max-width: none; margin-top: 24px; }
+main>ul>li.mans-instruments { display: grid; grid-template-columns: 144px minmax(0, 1fr) auto; align-items: center; gap: 24px; margin: 0; padding: 16px; }
+.mana-instrumenta-attels { display: flex; align-items: center; justify-content: center; width: 144px; height: 128px; margin: 0; overflow: hidden; border-radius: 8px; background: #f0f4f8; }
+.mana-instrumenta-attels img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.mana-instrumenta-attels>.attela-aizvietotajs { min-height: 0; }
+.mana-instrumenta-info { min-width: 0; }
+.mana-instrumenta-info .kategorijas-birka { margin-bottom: 5px; }
+.mana-instrumenta-info h2 { margin: 0 0 7px; font-size: 20px; overflow-wrap: anywhere; }
+.mana-instrumenta-info h2 a { color: var(--teksts); }
+.mana-instrumenta-info h2 a:hover { color: var(--zils); }
+.mana-instrumenta-info .instrumenta-modelis { margin: 0 0 10px; }
+.mana-eksemplara-info { margin: 0; color: var(--klusais); font-size: 12px; overflow-wrap: anywhere; }
+.mana-eksemplara-info strong { display: inline-block; margin-left: 5px; color: var(--teksts); font-size: 13px; letter-spacing: .025em; }
+.mans-instruments>.aprites-forma { margin: 0 5px 0 0; }
+.mani-instrumenti-tukss { text-align: center; }
+.mani-instrumenti-tukss>.ikona { width: 34px; height: 34px; margin: 12px 0 10px; color: var(--zils); }
+.mani-instrumenti-tukss>p { margin-bottom: 18px; }
+.kajene { display: flex; justify-content: space-between; gap: 20px; max-width: 1200px; margin: auto; padding: 23px 0; border-top: 1px solid var(--linija); color: #728092; font-size: 11px; }
+@media (min-width: 1500px) { .lapas-ietvars { padding-top: 42px; } .instrumenta-attels { height: 235px; } }
+@media (max-width: 1000px) {
+    .galvenes-saturs { gap: 15px; }
+    .zimols { font-size: 17px; }
+    .navigacija { gap: 2px; }
+    .navigacija>a { padding: 9px; font-size: 12px; }
+    .konta-saite>span, .iziet-poga>span { display: none; }
+    .kopsavilkums { gap: 10px; }
+    .statistika { padding: 16px 14px; gap: 10px; }
+    .kategoriju-rezgis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kategorijas-kartite { display: grid; grid-template-columns: 58px 1fr; text-align: left; column-gap: 8px; padding: 10px; }
+    .kategorijas-kartite img, .kategorijas-ikona { grid-row: 1/3; width: 58px; height: 58px; }
+    .kategorijas-nosaukums { align-self: end; }
+    .kategorijas-kartite small { align-self: start; }
+    .instrumentu-rezgis { gap: 16px; }
+    .kartites-saturs { padding: 16px; }
+    .kartites-saturs h3 { min-height: 43px; font-size: 16px; }
+    .instrumenta-attels { height: 190px; padding: 12px; }
+    .meklesanas-forma { flex-wrap: wrap; }
+    .meklesanas-lauks { flex-basis: calc(100% - 240px); }
+    .kategorijas-atlase { flex-basis: 210px; }
+    .brivo-atlase { margin-right: auto; }
+    .kajene { margin: 0 24px; }
+}
+@media (max-width: 760px) {
+    .galvenes-saturs { flex-wrap: wrap; gap: 9px; min-height: 0; padding: 12px 18px 9px; }
+    .zimola-zime { width: 36px; height: 36px; border-radius: 8px; }
+    .zimola-zime .ikona { width: 22px; height: 22px; }
+    .zimols small { font-size: 8px; }
+    .navigacija { width: 100%; overflow-x: auto; padding-top: 3px; }
+    .navigacija>a { min-height: 38px; padding: 8px 11px; font-size: 12px; }
+    .navigacija .konta-saite { margin-left: auto; }
+    .navigacija .pieteikties-saite { margin-left: auto; }
+    .navigacija>a>.ikona { width: 17px; height: 17px; }
+    .lapas-ietvars { padding: 25px 18px 38px; }
+    .lapas-virsraksts { margin-bottom: 23px; }
+    .lapas-apraksts { font-size: 13px; }
+    .kopsavilkums { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 28px; }
+    .statistika { gap: 10px; padding: 15px 12px; }
+    .statistikas-nosaukums { font-size: 10px; }
+    .statistikas-ikona { width: 35px; height: 35px; border-radius: 8px; }
+    .statistikas-ikona .ikona { width: 19px; height: 19px; }
+    .statistika strong { font-size: 25px; }
+    .mana-statistika>.ikona { display: none; }
+    .sadalas-virsraksts h2 { font-size: 18px; }
+    .sadalas-virsraksts>.teksta-saite { font-size: 11px; }
+    .kategoriju-rezgis { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 9px; scroll-snap-type: x proximity; }
+    .kategorijas-kartite { display: flex; flex: 0 0 126px; align-items: center; justify-content: flex-start; gap: 4px; min-height: 140px; text-align: center; scroll-snap-align: start; }
+    .kategorijas-kartite img, .kategorijas-ikona { width: 64px; height: 64px; }
+    .kategorijas-nosaukums, .kategorijas-kartite small { align-self: auto; }
+    .kategoriju-sadala { margin-bottom: 23px; }
+    .instrumentu-rezgis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .meklesanas-forma { gap: 10px; padding: 12px; }
+    .meklesanas-lauks { flex: 1 0 100%; }
+    .kategorijas-atlase { flex: 1 1 100%; }
+    .meklesanas-forma>.poga { min-width: 100px; }
+    .instrumenta-pilnais-skats { grid-template-columns: 1fr; gap: 25px; }
+    .detalu-attels { position: static; max-width: 450px; width: 100%; margin: auto; padding: 14px; }
+    .detalu-attels img { max-height: 280px; }
+    .detalu-apraksts h1 { font-size: 28px; }
+    .detalu-eksemplari { padding: 20px; }
+    main>ul>li.mans-instruments { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; }
+    .mana-instrumenta-attels { width: 104px; height: 104px; }
+    .mana-instrumenta-info h2 { font-size: 18px; }
+    .mans-instruments>.aprites-forma { grid-column: 1/-1; margin: 0; }
+    .mans-instruments>.aprites-forma .poga { width: 100%; }
+    .instrumenta-logs { max-height: calc(100dvh - 28px); padding: 20px; }
+    .loga-instruments { gap: 13px; }
+    .loga-instruments>img { width: 90px; height: 90px; }
+    .loga-instruments h2 { font-size: 21px; }
+    .kajene { flex-direction: column; gap: 5px; margin: 0 18px; padding: 20px 0; }
+}
+@media (max-width: 480px) {
+    .instrumentu-rezgis { grid-template-columns: 1fr; gap: 19px; }
+    .instrumenta-attels { height: 225px; padding: 8px 40px; }
+    .kartites-saturs { padding: 19px; }
+    .kartites-saturs h3 { min-height: 0; font-size: 19px; }
+    .kartites-pieejamiba>div { font-size: 12px; }
+    .kartites-darbibas>.poga { min-height: 44px; }
+    .poga, main button:not(.loga-aizversana) { min-height: 44px; }
+    .atlases-rinda { align-items: flex-start; flex-direction: column; gap: 5px; }
+    .sadalas-virsraksts { gap: 8px; }
+    .sadalas-virsraksts>.teksta-saite { font-size: 10px; }
+    .loga-instruments>img { width: 74px; height: 74px; }
+    .loga-instruments h2 { font-size: 18px; }
+    .loga-instruments .kategorijas-birka { font-size: 9px; }
+    .loga-kajene { align-items: flex-start; flex-direction: column; gap: 10px; }
+    .eksemplars { gap: 8px; }
+    .eksemplars .poga { min-height: 40px; padding: 9px 11px; font-size: 12px; }
+    .inventara-numurs { display: block; margin: 0 0 4px; }
+    .eksemplara-lietotajs { font-size: 11px; }
+    .detalu-eksemplari { padding: 18px 15px; }
+    main>form:not(.meklesanas-forma) { padding: 20px; }
+    main>ul>li.mans-instruments { grid-template-columns: 84px minmax(0, 1fr); gap: 13px; padding: 14px; }
+    .mana-instrumenta-attels { width: 84px; height: 100px; }
+    .mana-instrumenta-info .instrumenta-modelis { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
