@@ -14,20 +14,20 @@
             <h1>Projekta prezentācija</h1>
             <p class="lapas-apraksts">No vajadzīgā instrumenta atrašanas līdz tā atgriešanai.</p>
         </div>
-        <span class="prezentacijas-statuss">7 sadaļas · projekta pārskats</span>
+        <span class="prezentacijas-statuss">8 sadaļas · projekta pārskats</span>
     </div>
 
     <nav class="prezentacijas-plans" id="prezentacijas-saturs" aria-labelledby="plana-virsraksts">
-        <div class="sadalas-virsraksts"><h2 id="plana-virsraksts">Prezentācijas saturs</h2><span class="rezultatu-skaits">01–07</span></div>
+        <div class="sadalas-virsraksts"><h2 id="plana-virsraksts">Prezentācijas saturs</h2><span class="rezultatu-skaits">01–08</span></div>
         <ol class="plana-sadalas">
-            {% for nosaukums in ['Projekta mērķis un problēma', 'Lietotāji un galvenās darbības', 'Mājaslapas skati un funkcijas', 'SQL tabulas un to saistības', 'Sistēmas uzbūve un izvietojums', 'MCP rīki un pārbaudes', 'Secinājumi un ierobežojumi'] %}
+            {% for nosaukums in ['Projekta mērķis un problēma', 'Lietotāji un galvenās darbības', 'Mājaslapas skati un funkcijas', 'SQL tabulas un to saistības', 'Sistēmas uzbūve un izvietojums', 'MCP rīki un pārbaudes', 'Testēšana un drošība', 'Secinājumi un ierobežojumi'] %}
                 <li><a href="#sadala-{{ loop.index }}"><span class="plana-numurs">{{ '%02d'|format(loop.index) }}</span><span>{{ nosaukums }}</span></a></li>
             {% endfor %}
         </ol>
         <p class="plana-apraksts">Lasi secīgi uz leju vai izmanto satura saites, lai pārietu uz vajadzīgo sadaļu.</p>
     </nav>
 
-    <article class="prezentacijas-lapa" aria-label="Projekta pārskats septiņās sadaļās">
+    <article class="prezentacijas-lapa" aria-label="Projekta pārskats astoņās sadaļās">
         <section class="prezentacijas-sadala" id="sadala-1" aria-labelledby="sadalas-1-virsraksts">
             {{ sadalas_galvene(1, 'PROJEKTA MĒRĶIS') }}
             <div class="satura-saturs">
@@ -132,8 +132,21 @@
         </section>
 
         <section class="prezentacijas-sadala" id="sadala-7" aria-labelledby="sadalas-7-virsraksts">
-            {{ sadalas_galvene(7, 'SECINĀJUMI') }}
-            <div class="satura-ievadrinda"><h2 id="sadalas-7-virsraksts">Darbojas pilns instrumenta aprites cikls</h2><p>Meklēšana, paņemšana un atgriešana sasaistīta ar SQL un ChatGPT datu nolasīšanu.</p></div>
+            {{ sadalas_galvene(7, 'TESTĒŠANA UN DROŠĪBA') }}
+            <div class="satura-ievadrinda"><h2 id="sadalas-7-virsraksts">Pārbaudīta darbība un piekļuves robežas</h2><p>Automatizētās pārbaudes papildinātas ar pārlūka un reāliem MCP izsaukumiem.</p></div>
+            <div class="satura-divas-kolonnas drosibas-parskats">
+                <section class="parbauzu-bloks">
+                    <div class="parbauzu-metrija"><strong>45</strong><div><h3>automatizēti testi</h3><p>API, instrumentu aprite, pārvaldība un izvietošanas konfigurācija. Pēdējā pilnās testu kopas pārbaudē visi testi izpildījās sekmīgi.</p></div></div>
+                    <div class="bandit-rezultats"><h3>Bandit 1.9.4 · 17 Python faili</h3><div class="bandit-skaitli"><span><b>0</b> augstas</span><span><b>3</b> vidējas</span><span><b>0</b> zemas</span></div><p>Brīdinājumi: SQL fragments datu pārnesē, Render klausīšanās adrese un šīs adreses teksts testā. Visi izvērtēti pēc konteksta.</p></div>
+                </section>
+                <section class="aizsardzibas-bloks"><h3>Ieviestie drošības pasākumi</h3><ul><li>Paroles glabājas jaucējvērtību veidā.</li><li>Aizsargātas sesiju sīkdatnes un CSRF aizsardzība veidlapām.</li><li>Ievades un piekļuves tiesību pārbaudes serverī.</li><li>Darbinieks var atgriezt tikai savus izsniegumus.</li><li>Vienam eksemplāram tikai viens aktīvs izsniegums.</li><li>Publiski izdomāti dati; MCP rīki tikai lasa datus.</li><li>Piekļuves atslēgas privātos vides iestatījumos.</li></ul></section>
+            </div>
+            <p class="satura-atzina">Bandit atrada trīs izvērtējamus brīdinājumus. Statiskā analīze un funkcionālie testi negarantē pilnīgu drošību.</p>
+        </section>
+
+        <section class="prezentacijas-sadala" id="sadala-8" aria-labelledby="sadalas-8-virsraksts">
+            {{ sadalas_galvene(8, 'SECINĀJUMI') }}
+            <div class="satura-ievadrinda"><h2 id="sadalas-8-virsraksts">Darbojas pilns instrumenta aprites cikls</h2><p>Meklēšana, paņemšana un atgriešana sasaistīta ar SQL un ChatGPT datu nolasīšanu.</p></div>
             <div class="satura-divas-kolonnas secinajumu-parskats">
                 <section class="satura-kartite"><h3>Sasniegtais</h3><ul><li>Darbiniekam redzama pieejamība un savi instrumenti.</li><li>Administratoram ir kataloga pārvaldības formas.</li><li>Dati saglabājas pēc Render atkārtotas izvietošanas.</li><li>Trīs MCP rīki izmanto to pašu publiskās vides datubāzi.</li></ul></section>
                 <section class="satura-kartite"><h3>Ierobežojumi</h3><ul><li>Bezmaksas Render serviss pēc neaktivitātes var iemigt.</li><li>Bezmaksas PostgreSQL ir darbības termiņš.</li><li>Meklēšana paredzēta nelielam katalogam.</li><li>Kontus pašlaik izveido privāti terminālī.</li></ul><a class="satura-avota-saite" href="https://render.com/docs/free" target="_blank" rel="noopener">Render bezmaksas plāna nosacījumi</a></section>
